@@ -1,0 +1,15 @@
+# CAN OK avser endast kompressorns broadcast, inte alla Rego-sensorer.
+sensor:
+  - platform: uptime
+    name: "Rego uptime"
+    type: seconds
+    update_interval: 30s
+    entity_category: diagnostic
+
+binary_sensor:
+  - platform: template
+    name: "Rego CAN data OK"
+    device_class: connectivity
+    entity_category: diagnostic
+    lambda: |-
+      return id(bosch_compressor).has_state();

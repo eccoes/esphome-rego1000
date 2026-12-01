@@ -9,6 +9,8 @@ sensor:
     state_class: total_increasing
     accuracy_decimals: 2
     poll_interval: 5min
+    filters:
+      - timeout: 900s
 
   - platform: rego1000
     name: "Additional heat hours DHW"
@@ -19,3 +21,5 @@ sensor:
     state_class: total_increasing
     accuracy_decimals: 2
     poll_interval: 5min
+    filters:
+      - timeout: 900s

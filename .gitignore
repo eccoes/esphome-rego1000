@@ -13,3 +13,7 @@ __pycache__/
 # Lokala enhetskonfigurationer och hemligheter
 **/secrets.yaml
 /bergvarmepump.yaml
+
+# Generated local CI configurations
+/bosch-ci-standard.yaml
+/bosch-ci-energy.yaml

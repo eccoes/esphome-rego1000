@@ -7,7 +7,7 @@ sensor:
     accuracy_decimals: 1
     update_interval: 10s
     lambda: |-
-      if (!id(bosch_gt8).has_state() || !id(bosch_gt9).has_state()) return NAN;
+      if (!id(bosch_gt8).has_state() || !id(bosch_gt9).has_state() || !std::isfinite(id(bosch_gt8).state) || !std::isfinite(id(bosch_gt9).state)) return NAN;
       return id(bosch_gt8).state - id(bosch_gt9).state;
 
   - platform: template
@@ -17,5 +17,5 @@ sensor:
     accuracy_decimals: 1
     update_interval: 10s
     lambda: |-
-      if (!id(bosch_gt10).has_state() || !id(bosch_gt11).has_state()) return NAN;
+      if (!id(bosch_gt10).has_state() || !id(bosch_gt11).has_state() || !std::isfinite(id(bosch_gt10).state) || !std::isfinite(id(bosch_gt11).state)) return NAN;
       return id(bosch_gt10).state - id(bosch_gt11).state;

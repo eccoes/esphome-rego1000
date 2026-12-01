@@ -6,6 +6,8 @@ sensor:
     accuracy_decimals: 0
     entity_category: diagnostic
     poll_interval: 60s
+    filters:
+      - timeout: 180s
 
   - platform: rego1000
     name: "Additional heat blocked by outdoor temp"
@@ -14,6 +16,8 @@ sensor:
     accuracy_decimals: 0
     entity_category: diagnostic
     poll_interval: 60s
+    filters:
+      - timeout: 180s
 
   - platform: rego1000
     name: "Additional heat external block"
@@ -22,6 +26,8 @@ sensor:
     accuracy_decimals: 0
     entity_category: diagnostic
     poll_interval: 5min
+    filters:
+      - timeout: 900s
 
   - platform: rego1000
     name: "Additional heat max power"
@@ -31,3 +37,5 @@ sensor:
     accuracy_decimals: 1
     entity_category: diagnostic
     poll_interval: 5min
+    filters:
+      - timeout: 900s
