@@ -1,0 +1,33 @@
+sensor:
+  - platform: rego1000
+    name: "Additional heat blocked"
+    rego_variable: $ADDITIONAL_BLOCKED
+    value_factor: 1
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    poll_interval: 60s
+
+  - platform: rego1000
+    name: "Additional heat blocked by outdoor temp"
+    rego_variable: $ADDITIONAL_BLOCK_HIGH_T2
+    value_factor: 1
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    poll_interval: 60s
+
+  - platform: rego1000
+    name: "Additional heat external block"
+    rego_variable: $ADDITIONAL_EXTERN_BLOCKED
+    value_factor: 1
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    poll_interval: 5min
+
+  - platform: rego1000
+    name: "Additional heat max power"
+    rego_variable: $ADDITIONAL_TOTAL_EFFECT_PATRON
+    value_factor: 0.1
+    unit_of_measurement: "kW"
+    accuracy_decimals: 1
+    entity_category: diagnostic
+    poll_interval: 5min

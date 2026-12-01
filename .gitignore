@@ -9,3 +9,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 .DS_Store
+
+# Lokala enhetskonfigurationer och hemligheter
+**/secrets.yaml
+/bergvarmepump.yaml

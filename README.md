@@ -157,3 +157,7 @@ button:
     on_press:
       - lambda: 'ESP_LOGI("cansniff", "SCAN START"); id(scan_idx) = 0;'
 ```
+
+## Bosch Compress 3500 LWM / Waveshare
+
+Denna fork innehåller också en separat modulär, skrivskyddad övervakningskonfiguration för Rego 1000 v3.6. Se [installationsguiden](docs/bosch-3500.md) och [exempelkonfigurationen](bosch-3500.example.yaml). Originalkonfigurationerna är kvar.
