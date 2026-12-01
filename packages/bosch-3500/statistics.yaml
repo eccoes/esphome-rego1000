@@ -1,0 +1,21 @@
+# Skalningen är bevarad från befintlig konfiguration; jämför med pumpens display.
+sensor:
+  - platform: rego1000
+    name: "Additional heat hours heating"
+    rego_variable: $STATS_ELECTR_ADD_HEATING
+    value_factor: 0.000277777778
+    unit_of_measurement: "h"
+    device_class: duration
+    state_class: total_increasing
+    accuracy_decimals: 2
+    poll_interval: 5min
+
+  - platform: rego1000
+    name: "Additional heat hours DHW"
+    rego_variable: $STATS_ELECTR_ADD_DHW
+    value_factor: 0.000277777778
+    unit_of_measurement: "h"
+    device_class: duration
+    state_class: total_increasing
+    accuracy_decimals: 2
+    poll_interval: 5min

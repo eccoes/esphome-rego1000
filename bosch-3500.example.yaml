@@ -1,0 +1,39 @@
+# Kopiera innehållet till den lokala bergvarmepump.yaml i ESPHome.
+# Lägg de riktiga hemligheterna i lokala secrets.yaml, aldrig i Git.
+esphome:
+  name: bergvarmepump
+  friendly_name: Bergvärmepump
+
+packages:
+  bosch_3500:
+    url: https://github.com/eccoes/esphome-rego1000
+    ref: main
+    refresh: 1d
+    files:
+      - packages/bosch-3500/variables-v3.6.0.yaml
+      - packages/bosch-3500/waveshare.yaml
+      - packages/bosch-3500/temperatures.yaml
+      - packages/bosch-3500/heating.yaml
+      - packages/bosch-3500/additional-heat.yaml
+      - packages/bosch-3500/statistics.yaml
+      - packages/bosch-3500/operating-status.yaml
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/eccoes/esphome-rego1000
+      ref: main
+    components: [rego1000]
+
+api:
+  encryption:
+    key: !secret bosch_api_key
+
+ota:
+  - platform: esphome
+    password: !secret bosch_ota_password
+
+web_server:
+  auth:
+    username: !secret bosch_web_username
+    password: !secret bosch_web_password
