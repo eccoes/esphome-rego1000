@@ -7,6 +7,8 @@ sensor:
     device_class: temperature
     state_class: measurement
     accuracy_decimals: 1
+    filters:
+      - timeout: 30s
 
   - platform: rego1000
     name: "Heat fluid out (GT8)"
@@ -17,6 +19,8 @@ sensor:
     device_class: temperature
     state_class: measurement
     accuracy_decimals: 1
+    filters:
+      - timeout: 30s
 
   - platform: rego1000
     name: "Heat fluid in (GT9)"
@@ -27,6 +31,8 @@ sensor:
     device_class: temperature
     state_class: measurement
     accuracy_decimals: 1
+    filters:
+      - timeout: 30s
 
   - platform: rego1000
     name: "Cold fluid in (GT10)"
@@ -37,6 +43,8 @@ sensor:
     device_class: temperature
     state_class: measurement
     accuracy_decimals: 1
+    filters:
+      - timeout: 30s
 
   - platform: rego1000
     name: "Cold fluid out (GT11)"
@@ -47,6 +55,8 @@ sensor:
     device_class: temperature
     state_class: measurement
     accuracy_decimals: 1
+    filters:
+      - timeout: 30s
 
   - platform: rego1000
     name: "Outdoor (GT2)"
@@ -56,6 +66,8 @@ sensor:
     device_class: temperature
     state_class: measurement
     accuracy_decimals: 1
+    filters:
+      - timeout: 30s
 
   - platform: rego1000
     name: "Warm water (GT3)"
@@ -65,6 +77,8 @@ sensor:
     device_class: temperature
     state_class: measurement
     accuracy_decimals: 1
+    filters:
+      - timeout: 30s
 
   - platform: rego1000
     name: "Hot gas (GT6)"
@@ -74,3 +88,5 @@ sensor:
     device_class: temperature
     state_class: measurement
     accuracy_decimals: 1
+    filters:
+      - timeout: 30s

@@ -7,6 +7,8 @@ sensor:
     accuracy_decimals: 0
     poll_interval: 5min
     entity_category: diagnostic
+    filters:
+      - timeout: 900s
 
   - platform: rego1000
     name: "STATS_ENERGY_OUTPUT_DHW raw"
@@ -15,6 +17,8 @@ sensor:
     accuracy_decimals: 0
     poll_interval: 5min
     entity_category: diagnostic
+    filters:
+      - timeout: 900s
 
   - platform: rego1000
     name: "STATS_ENERGY_OUTPUT_HEATING raw"
@@ -23,6 +27,8 @@ sensor:
     accuracy_decimals: 0
     poll_interval: 5min
     entity_category: diagnostic
+    filters:
+      - timeout: 900s
 
   - platform: rego1000
     name: "ADDITIONAL_SIGNAL raw"
@@ -31,3 +37,5 @@ sensor:
     accuracy_decimals: 0
     poll_interval: 5min
     entity_category: diagnostic
+    filters:
+      - timeout: 900s

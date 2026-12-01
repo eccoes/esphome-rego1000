@@ -7,6 +7,9 @@ sensor:
     accuracy_decimals: 0
     poll_interval: 5min
     entity_category: diagnostic
+    id: bosch_compressor_runtime_dhw_raw
+    filters:
+      - timeout: 900s
 
   - platform: rego1000
     name: "Compressor starts dhw raw"
@@ -15,6 +18,8 @@ sensor:
     accuracy_decimals: 0
     poll_interval: 5min
     entity_category: diagnostic
+    filters:
+      - timeout: 900s
 
   - platform: rego1000
     name: "Compressor runtime heating raw"
@@ -23,6 +28,9 @@ sensor:
     accuracy_decimals: 0
     poll_interval: 5min
     entity_category: diagnostic
+    id: bosch_compressor_runtime_heating_raw
+    filters:
+      - timeout: 900s
 
   - platform: rego1000
     name: "Compressor starts heating raw"
@@ -31,3 +39,31 @@ sensor:
     accuracy_decimals: 0
     poll_interval: 5min
     entity_category: diagnostic
+    filters:
+      - timeout: 900s
+
+  # Preliminärt: antag sekunder, jämför med displayen. Ingen extra CAN-fråga.
+  - platform: template
+    name: "Compressor runtime dhw hours estimated"
+    unit_of_measurement: "h"
+    device_class: duration
+    accuracy_decimals: 2
+    entity_category: diagnostic
+    update_interval: 30s
+    lambda: |-
+      const auto &raw = id(bosch_compressor_runtime_dhw_raw);
+      if (!raw.has_state() || !std::isfinite(raw.state) || raw.state < 0) return NAN;
+      return raw.state / 3600.0f;
+
+  # Preliminärt: antag sekunder, jämför med displayen. Ingen extra CAN-fråga.
+  - platform: template
+    name: "Compressor runtime heating hours estimated"
+    unit_of_measurement: "h"
+    device_class: duration
+    accuracy_decimals: 2
+    entity_category: diagnostic
+    update_interval: 30s
+    lambda: |-
+      const auto &raw = id(bosch_compressor_runtime_heating_raw);
+      if (!raw.has_state() || !std::isfinite(raw.state) || raw.state < 0) return NAN;
+      return raw.state / 3600.0f;

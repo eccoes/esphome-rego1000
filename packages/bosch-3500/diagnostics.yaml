@@ -7,6 +7,8 @@ sensor:
     accuracy_decimals: 0
     poll_interval: 30s
     entity_category: diagnostic
+    filters:
+      - timeout: 90s
 
   - platform: rego1000
     name: "Compressor alarm raw"
@@ -15,6 +17,8 @@ sensor:
     accuracy_decimals: 0
     poll_interval: 30s
     entity_category: diagnostic
+    filters:
+      - timeout: 90s
 
   - platform: rego1000
     name: "Additional heat alarm raw"
@@ -23,6 +27,8 @@ sensor:
     accuracy_decimals: 0
     poll_interval: 60s
     entity_category: diagnostic
+    filters:
+      - timeout: 180s
 
   - platform: rego1000
     name: "CAN communication failed sendings raw"
@@ -31,6 +37,8 @@ sensor:
     accuracy_decimals: 0
     poll_interval: 60s
     entity_category: diagnostic
+    filters:
+      - timeout: 180s
 
   - platform: rego1000
     name: "Operating state raw"
@@ -39,3 +47,5 @@ sensor:
     accuracy_decimals: 0
     poll_interval: 30s
     entity_category: diagnostic
+    filters:
+      - timeout: 90s

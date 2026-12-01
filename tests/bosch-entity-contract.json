@@ -1,0 +1,572 @@
+{
+  "device": "bergvarmepump",
+  "entities": [
+    {
+      "domain": "sensor",
+      "name": "Additional heat blocked",
+      "platform": "rego1000",
+      "rego_variable": "$ADDITIONAL_BLOCKED",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": null,
+      "value_factor": 1
+    },
+    {
+      "domain": "sensor",
+      "name": "Additional heat blocked by outdoor temp",
+      "platform": "rego1000",
+      "rego_variable": "$ADDITIONAL_BLOCK_HIGH_T2",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": null,
+      "value_factor": 1
+    },
+    {
+      "domain": "sensor",
+      "name": "Additional heat external block",
+      "platform": "rego1000",
+      "rego_variable": "$ADDITIONAL_EXTERN_BLOCKED",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": null,
+      "value_factor": 1
+    },
+    {
+      "domain": "sensor",
+      "name": "Additional heat max power",
+      "platform": "rego1000",
+      "rego_variable": "$ADDITIONAL_TOTAL_EFFECT_PATRON",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "kW",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Heat fluid delta T",
+      "platform": "template",
+      "rego_variable": null,
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "K",
+      "value_factor": null
+    },
+    {
+      "domain": "sensor",
+      "name": "Cold fluid delta T",
+      "platform": "template",
+      "rego_variable": null,
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "K",
+      "value_factor": null
+    },
+    {
+      "domain": "sensor",
+      "name": "Compressor runtime dhw raw",
+      "platform": "rego1000",
+      "rego_variable": "$STATS_COMPRESSOR_DHW",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": null,
+      "value_factor": 1
+    },
+    {
+      "domain": "sensor",
+      "name": "Compressor starts dhw raw",
+      "platform": "rego1000",
+      "rego_variable": "$STATS_COMPRESSOR_START_DHW",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": null,
+      "value_factor": 1
+    },
+    {
+      "domain": "sensor",
+      "name": "Compressor runtime heating raw",
+      "platform": "rego1000",
+      "rego_variable": "$STATS_COMPRESSOR_HEATING",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": null,
+      "value_factor": 1
+    },
+    {
+      "domain": "sensor",
+      "name": "Compressor starts heating raw",
+      "platform": "rego1000",
+      "rego_variable": "$STATS_COMPRESSOR_START_HEATING",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": null,
+      "value_factor": 1
+    },
+    {
+      "domain": "sensor",
+      "name": "Summary alarm raw",
+      "platform": "rego1000",
+      "rego_variable": "$HW_SUMMARY_ALARM",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": null,
+      "value_factor": 1
+    },
+    {
+      "domain": "sensor",
+      "name": "Compressor alarm raw",
+      "platform": "rego1000",
+      "rego_variable": "$COMPRESSOR_ALARM",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": null,
+      "value_factor": 1
+    },
+    {
+      "domain": "sensor",
+      "name": "Additional heat alarm raw",
+      "platform": "rego1000",
+      "rego_variable": "$ADDITIONAL_ALARM",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": null,
+      "value_factor": 1
+    },
+    {
+      "domain": "sensor",
+      "name": "CAN communication failed sendings raw",
+      "platform": "rego1000",
+      "rego_variable": "$COMMUNICATION_FAILED_SENDINGS",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": null,
+      "value_factor": 1
+    },
+    {
+      "domain": "sensor",
+      "name": "Operating state raw",
+      "platform": "rego1000",
+      "rego_variable": "$DRIFTTILLSTAND",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": null,
+      "value_factor": 1
+    },
+    {
+      "domain": "sensor",
+      "name": "STATS_ENERGY_OUTPUT raw",
+      "platform": "rego1000",
+      "rego_variable": "$STATS_ENERGY_OUTPUT",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": null,
+      "value_factor": 1
+    },
+    {
+      "domain": "sensor",
+      "name": "STATS_ENERGY_OUTPUT_DHW raw",
+      "platform": "rego1000",
+      "rego_variable": "$STATS_ENERGY_OUTPUT_DHW",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": null,
+      "value_factor": 1
+    },
+    {
+      "domain": "sensor",
+      "name": "STATS_ENERGY_OUTPUT_HEATING raw",
+      "platform": "rego1000",
+      "rego_variable": "$STATS_ENERGY_OUTPUT_HEATING",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": null,
+      "value_factor": 1
+    },
+    {
+      "domain": "sensor",
+      "name": "ADDITIONAL_SIGNAL raw",
+      "platform": "rego1000",
+      "rego_variable": "$ADDITIONAL_SIGNAL",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": null,
+      "value_factor": 1
+    },
+    {
+      "domain": "sensor",
+      "name": "Curve value (calculated)",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_CURVE_VALUE",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "°C",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Outdoor attenuated (GT2)",
+      "platform": "rego1000",
+      "rego_variable": "$GT2_ATTENUATED_TEMP",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "°C",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Curve right X (DUT)",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_CURVE_RIGHT_X_LOCAL",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "°C",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Curve left (+20 °C)",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_CURVE_LEFT_Y_LOCAL",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "°C",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Curve right (DUT)",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_CURVE_RIGHT_Y_LOCAL",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "°C",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Curve parallel offset",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_CURVE_PARALLEL_OFFSET",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "K",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Curve point Y1 local",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_CURVE_Y1_LOCAL",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "K",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Curve point Y2 local",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_CURVE_Y2_LOCAL",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "K",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Curve point Y3 local",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_CURVE_Y3_LOCAL",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "K",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Curve point Y4 local",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_CURVE_Y4_LOCAL",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "K",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Curve point Y5 local",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_CURVE_Y5_LOCAL",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "K",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Curve point Y6 local",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_CURVE_Y6_LOCAL",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "K",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Curve point Y7 local",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_CURVE_Y7_LOCAL",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "K",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Curve point Y8 local",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_CURVE_Y8_LOCAL",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "K",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Curve point Y9 local",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_CURVE_Y9_LOCAL",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "K",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Curve point Y10 local",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_CURVE_Y10_LOCAL",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "K",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Curve point Y11 local",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_CURVE_Y11_LOCAL",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "K",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Heating start",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_START",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "°C",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Heating stop",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_STOP",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "°C",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Heating setpoint",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_SETPOINT",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "°C",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "DHW start temperature",
+      "platform": "rego1000",
+      "rego_variable": "$DHW_GT3_START_TEMP",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "°C",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "DHW stop temperature",
+      "platform": "rego1000",
+      "rego_variable": "$DHW_GT3_STOP_TEMP",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "°C",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "DHW calculated setpoint",
+      "platform": "rego1000",
+      "rego_variable": "$DHW_CALCULATED_SETPOINT_TEMP",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "°C",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Hysteresis min",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_1A_DIFF_MIN",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "K",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Hysteresis max",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_1A_DIFF_MAX",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "K",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Hysteresis time factor",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_1A_DIFF_CONST",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": null,
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Hysteresis current",
+      "platform": "rego1000",
+      "rego_variable": "$HEATING_1A_DIFF",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "K",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "binary_sensor",
+      "name": "Heat carrier pump",
+      "platform": "rego1000",
+      "rego_variable": null,
+      "rego_listen_can_id": "0x00028${REGO_CAN_SUFFIX}",
+      "unit_of_measurement": null,
+      "value_factor": null
+    },
+    {
+      "domain": "binary_sensor",
+      "name": "Heat fluid pump",
+      "platform": "rego1000",
+      "rego_variable": null,
+      "rego_listen_can_id": "0x0002c${REGO_CAN_SUFFIX}",
+      "unit_of_measurement": null,
+      "value_factor": null
+    },
+    {
+      "domain": "binary_sensor",
+      "name": "Three-way valve",
+      "platform": "rego1000",
+      "rego_variable": null,
+      "rego_listen_can_id": "0x00038${REGO_CAN_SUFFIX}",
+      "unit_of_measurement": null,
+      "value_factor": null
+    },
+    {
+      "domain": "binary_sensor",
+      "name": "Additional heat",
+      "platform": "rego1000",
+      "rego_variable": null,
+      "rego_listen_can_id": "0x0003c${REGO_CAN_SUFFIX}",
+      "unit_of_measurement": null,
+      "value_factor": null
+    },
+    {
+      "domain": "binary_sensor",
+      "name": "Compressor",
+      "platform": "rego1000",
+      "rego_variable": null,
+      "rego_listen_can_id": "0x00048${REGO_CAN_SUFFIX}",
+      "unit_of_measurement": null,
+      "value_factor": null
+    },
+    {
+      "domain": "binary_sensor",
+      "name": "Cold fluid pump",
+      "platform": "rego1000",
+      "rego_variable": null,
+      "rego_listen_can_id": "0x00054${REGO_CAN_SUFFIX}",
+      "unit_of_measurement": null,
+      "value_factor": null
+    },
+    {
+      "domain": "binary_sensor",
+      "name": "DHW circulation pump",
+      "platform": "rego1000",
+      "rego_variable": null,
+      "rego_listen_can_id": "0x00044${REGO_CAN_SUFFIX}",
+      "unit_of_measurement": null,
+      "value_factor": null
+    },
+    {
+      "domain": "sensor",
+      "name": "Additional heat hours heating",
+      "platform": "rego1000",
+      "rego_variable": "$STATS_ELECTR_ADD_HEATING",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "h",
+      "value_factor": 0.000277777778
+    },
+    {
+      "domain": "sensor",
+      "name": "Additional heat hours DHW",
+      "platform": "rego1000",
+      "rego_variable": "$STATS_ELECTR_ADD_DHW",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "h",
+      "value_factor": 0.000277777778
+    },
+    {
+      "domain": "sensor",
+      "name": "Heat Carrier 1 (GT1)",
+      "platform": "rego1000",
+      "rego_variable": "$GT1_TEMP",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "°C",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Heat fluid out (GT8)",
+      "platform": "rego1000",
+      "rego_variable": "$GT8_TEMP",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "°C",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Heat fluid in (GT9)",
+      "platform": "rego1000",
+      "rego_variable": "$GT9_TEMP",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "°C",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Cold fluid in (GT10)",
+      "platform": "rego1000",
+      "rego_variable": "$GT10_TEMP",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "°C",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Cold fluid out (GT11)",
+      "platform": "rego1000",
+      "rego_variable": "$GT11_TEMP",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "°C",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Outdoor (GT2)",
+      "platform": "rego1000",
+      "rego_variable": "$GT2_TEMP",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "°C",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Warm water (GT3)",
+      "platform": "rego1000",
+      "rego_variable": "$GT3_TEMP",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "°C",
+      "value_factor": 0.1
+    },
+    {
+      "domain": "sensor",
+      "name": "Hot gas (GT6)",
+      "platform": "rego1000",
+      "rego_variable": "$GT6_TEMP",
+      "rego_listen_can_id": null,
+      "unit_of_measurement": "°C",
+      "value_factor": 0.1
+    }
+  ]
+}

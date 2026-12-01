@@ -4,21 +4,30 @@ sensor:
     rego_variable: $HEATING_START
     value_factor: .1
     unit_of_measurement: °C
+    device_class: temperature
     state_class: measurement
     accuracy_decimals: 1
+    filters:
+      - timeout: 30s
 
   - platform: rego1000
     name: Heating stop
     rego_variable: $HEATING_STOP
     value_factor: .1
     unit_of_measurement: °C
+    device_class: temperature
     state_class: measurement
     accuracy_decimals: 1
+    filters:
+      - timeout: 30s
 
   - platform: rego1000
     name: Heating setpoint
     rego_variable: $HEATING_SETPOINT
     value_factor: .1
     unit_of_measurement: °C
+    device_class: temperature
     state_class: measurement
     accuracy_decimals: 1
+    filters:
+      - timeout: 30s

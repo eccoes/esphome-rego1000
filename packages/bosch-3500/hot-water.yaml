@@ -9,6 +9,8 @@ sensor:
     unit_of_measurement: "°C"
     device_class: temperature
     state_class: measurement
+    filters:
+      - timeout: 180s
 
   - platform: rego1000
     name: "DHW stop temperature"
@@ -19,6 +21,8 @@ sensor:
     unit_of_measurement: "°C"
     device_class: temperature
     state_class: measurement
+    filters:
+      - timeout: 180s
 
   - platform: rego1000
     name: "DHW calculated setpoint"
@@ -29,3 +33,76 @@ sensor:
     unit_of_measurement: "°C"
     device_class: temperature
     state_class: measurement
+    filters:
+      - timeout: 180s
+
+  - platform: rego1000
+    name: "DHW GT3 start comfort"
+    rego_variable: $DHW_GT3_START_TEMP_COMFORT
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 60s
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    filters:
+      - timeout: 180s
+
+  - platform: rego1000
+    name: "DHW GT3 start economy"
+    rego_variable: $DHW_GT3_START_TEMP_ECONOMY
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 60s
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    filters:
+      - timeout: 180s
+
+  - platform: rego1000
+    name: "DHW GT8 stop temperature"
+    rego_variable: $DHW_GT8_STOP_TEMP
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 60s
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    filters:
+      - timeout: 180s
+
+  - platform: rego1000
+    name: "DHW GT8 stop comfort"
+    rego_variable: $DHW_GT8_STOP_TEMP_COMFORT
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 60s
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    filters:
+      - timeout: 180s
+
+  - platform: rego1000
+    name: "DHW GT8 stop economy"
+    rego_variable: $DHW_GT8_STOP_TEMP_ECONOMY
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 60s
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    filters:
+      - timeout: 180s
+
+  # Råläge; verifiera 0/1 mot display. Inget skrivkommando.
+  - platform: rego1000
+    name: "DHW economy state raw"
+    rego_variable: $DHW_STATE_ECONOMY
+    value_factor: 1
+    accuracy_decimals: 0
+    poll_interval: 60s
+    entity_category: diagnostic
+    filters:
+      - timeout: 180s
