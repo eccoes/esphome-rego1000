@@ -31,7 +31,7 @@ api:
 
 ota:
   - platform: esphome
-    password: !secret bosch_ota_password
+    password:
 
 web_server:
   auth:
