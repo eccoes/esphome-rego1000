@@ -1,0 +1,147 @@
+# Lokala kurvjusteringar enligt originalprojektet; Y1–Y11 är offset, inte absoluta börvärden.
+sensor:
+  - platform: rego1000
+    name: "Curve value (calculated)"
+    rego_variable: $HEATING_CURVE_VALUE
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 60s
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+
+  - platform: rego1000
+    name: "Outdoor attenuated (GT2)"
+    rego_variable: $GT2_ATTENUATED_TEMP
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 60s
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+
+  - platform: rego1000
+    name: "Curve right X (DUT)"
+    rego_variable: $HEATING_CURVE_RIGHT_X_LOCAL
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 5min
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+
+  - platform: rego1000
+    name: "Curve left (+20 °C)"
+    rego_variable: $HEATING_CURVE_LEFT_Y_LOCAL
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 5min
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+
+  - platform: rego1000
+    name: "Curve right (DUT)"
+    rego_variable: $HEATING_CURVE_RIGHT_Y_LOCAL
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 5min
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+
+  - platform: rego1000
+    name: "Curve parallel offset"
+    rego_variable: $HEATING_CURVE_PARALLEL_OFFSET
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 5min
+    unit_of_measurement: "K"
+
+  - platform: rego1000
+    name: "Curve point Y1 local"
+    rego_variable: $HEATING_CURVE_Y1_LOCAL
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 5min
+    unit_of_measurement: "K"
+
+  - platform: rego1000
+    name: "Curve point Y2 local"
+    rego_variable: $HEATING_CURVE_Y2_LOCAL
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 5min
+    unit_of_measurement: "K"
+
+  - platform: rego1000
+    name: "Curve point Y3 local"
+    rego_variable: $HEATING_CURVE_Y3_LOCAL
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 5min
+    unit_of_measurement: "K"
+
+  - platform: rego1000
+    name: "Curve point Y4 local"
+    rego_variable: $HEATING_CURVE_Y4_LOCAL
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 5min
+    unit_of_measurement: "K"
+
+  - platform: rego1000
+    name: "Curve point Y5 local"
+    rego_variable: $HEATING_CURVE_Y5_LOCAL
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 5min
+    unit_of_measurement: "K"
+
+  - platform: rego1000
+    name: "Curve point Y6 local"
+    rego_variable: $HEATING_CURVE_Y6_LOCAL
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 5min
+    unit_of_measurement: "K"
+
+  - platform: rego1000
+    name: "Curve point Y7 local"
+    rego_variable: $HEATING_CURVE_Y7_LOCAL
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 5min
+    unit_of_measurement: "K"
+
+  - platform: rego1000
+    name: "Curve point Y8 local"
+    rego_variable: $HEATING_CURVE_Y8_LOCAL
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 5min
+    unit_of_measurement: "K"
+
+  - platform: rego1000
+    name: "Curve point Y9 local"
+    rego_variable: $HEATING_CURVE_Y9_LOCAL
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 5min
+    unit_of_measurement: "K"
+
+  - platform: rego1000
+    name: "Curve point Y10 local"
+    rego_variable: $HEATING_CURVE_Y10_LOCAL
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 5min
+    unit_of_measurement: "K"
+
+  - platform: rego1000
+    name: "Curve point Y11 local"
+    rego_variable: $HEATING_CURVE_Y11_LOCAL
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 5min
+    unit_of_measurement: "K"

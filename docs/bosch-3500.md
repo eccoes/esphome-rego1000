@@ -6,8 +6,8 @@ Denna separata konfiguration bygger på användarens befintliga ESPHome-konfigur
 
 1. Säkerhetskopiera befintlig bergvarmepump.yaml lokalt. Kopiera innehållet från [bosch-3500.example.yaml](../bosch-3500.example.yaml) till den befintliga enhetens YAML (behåll filnamnet och enhetsnamnet).
 2. Lägg posterna från [secrets.bosch.example.yaml](../secrets.bosch.example.yaml) i den lokala secrets.yaml och ersätt platshållarna. Återanvänd befintlig API-nyckel om enheten redan är integrerad. Publicera aldrig nycklar eller lösenord.
-3. Före merge, använd ref: refactor/bosch-3500-packages under packages för att validera denna PR. Efter merge används main. Komponenten använder fortfarande main (originalkoden är oförändrad).
-4. Kör ESPHome Validate och därefter kompilering separat från värmepumpen. Vid en redan driftsatt enhet utan OTA-lösenord kräver lösenordsbytet en separat säker migrering eller ny USB-installation på arbetsbänken; ändra inte lösenordet och anta att vanlig OTA automatiskt fungerar.
+3. För en testbranch ändras packages.ref till aktuell branch; efter merge används main.
+4. Kör ESPHome Validate och därefter kompilering separat från värmepumpen. OTA använder API-nyckeln och kräver ESPHome 2026.9.0 eller nyare. Vid äldre firmware: följ ESPHomes migrationsguide eller programmera separat via USB.
 5. Kontrollera Ethernet och Home Assistant på arbetsbänken. Låt behörig värmepumpstekniker utföra och verifiera eventuell intern anslutning, isolation och terminering.
 
 ## Filstruktur
@@ -26,4 +26,18 @@ Denna separata konfiguration bygger på användarens befintliga ESPHome-konfigur
 
 ## Teststatus och vidare arbete
 
-Den modulära strukturen och referenserna har kontrollerats statiskt; full ESPHome-kompilering och praktisk verifiering återstår. Kontrollera att mätvärden motsvarar pumpens display och att äldre entitets-ID:n återanvänds innan gamla sensorer tas bort. Lägg framtida read-only-paket för hysteres, värmekurva, energi och externa givare separat. Använd inte originalets skrivbara konfigurationspaket utan en separat säkerhets- och kompatibilitetsgranskning. För reproducerbara versioner kan ref senare låsas till en verifierad commit.
+Den modulära strukturen och referenserna har kontrollerats statiskt; full ESPHome-kompilering och praktisk verifiering återstår. Kontrollera att mätvärden motsvarar pumpens display och att äldre entitets-ID:n återanvänds innan gamla sensorer tas bort. Externa givare är fortfarande ett separat framtida projekt. Använd inte originalets skrivbara konfigurationspaket utan en separat säkerhets- och kompatibilitetsgranskning. För reproducerbara versioner kan ref senare låsas till en verifierad commit.
+
+## Utökad övervakning (skrivskyddad)
+
+| Paket | Innehåll |
+| --- | --- |
+| hysteresis.yaml | Min/max/aktuell diff, tidsfaktor |
+| heating-curve.yaml | Lokala kurvoffset Y1–Y11, ändpunkter, DUT och beräknat värde |
+| hot-water.yaml | Start/stopp och beräknat börvärde (skalning behöver verifieras) |
+| diagnostics.yaml | Råa alarm- och statusvärden, kommunikationsräknare |
+| compressor-statistics.yaml | Råa gångtids- och starträknare för värme och varmvatten |
+| calculated-sensors.yaml | GT8−GT9 och GT10−GT11; ingen ny CAN-trafik |
+| energy.yaml | Frivilligt experiment med tre energiräknare samt tillskottssignal; inte aktiverat som standard |
+
+Värmekurvans Y-värden är lokala justeringar enligt originalprojektet, inte hela kurvans absoluta temperaturer. Y12 finns i variabellistan men originalets kurvpaket använder Y1–Y11. Ingen gissad tolkning av Y12. Råa räknare saknar enhet och state_class tills de verifierats. Vissa energifunktioner kan saknas på v3.6. Uteblivet svar är inte noll. Tillskottets faktiska kW kan inte antas från signalen eller maxeffekten. Temperaturdifferenser använder senast mottagna värden, ingen separat färskhetskontroll. Inga styrande entiteter, skrivkommandon eller rumsgivaremulering ingår. Aktiva läsförfrågningar förekommer. Testa firmware separat och verifiera kommunikation och värden efter teknikerinstallation.

@@ -1,0 +1,33 @@
+# Råvärden tills räknarnas enheter och skalning verifierats mot displayen.
+sensor:
+  - platform: rego1000
+    name: "Compressor runtime dhw raw"
+    rego_variable: $STATS_COMPRESSOR_DHW
+    value_factor: 1
+    accuracy_decimals: 0
+    poll_interval: 5min
+    entity_category: diagnostic
+
+  - platform: rego1000
+    name: "Compressor starts dhw raw"
+    rego_variable: $STATS_COMPRESSOR_START_DHW
+    value_factor: 1
+    accuracy_decimals: 0
+    poll_interval: 5min
+    entity_category: diagnostic
+
+  - platform: rego1000
+    name: "Compressor runtime heating raw"
+    rego_variable: $STATS_COMPRESSOR_HEATING
+    value_factor: 1
+    accuracy_decimals: 0
+    poll_interval: 5min
+    entity_category: diagnostic
+
+  - platform: rego1000
+    name: "Compressor starts heating raw"
+    rego_variable: $STATS_COMPRESSOR_START_HEATING
+    value_factor: 1
+    accuracy_decimals: 0
+    poll_interval: 5min
+    entity_category: diagnostic

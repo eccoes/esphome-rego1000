@@ -11,6 +11,7 @@ sensor:
   - platform: rego1000
     name: "Heat fluid out (GT8)"
     rego_variable: $GT8_TEMP
+    id: bosch_gt8
     value_factor: 0.1
     unit_of_measurement: "°C"
     device_class: temperature
@@ -20,6 +21,7 @@ sensor:
   - platform: rego1000
     name: "Heat fluid in (GT9)"
     rego_variable: $GT9_TEMP
+    id: bosch_gt9
     value_factor: 0.1
     unit_of_measurement: "°C"
     device_class: temperature
@@ -29,6 +31,7 @@ sensor:
   - platform: rego1000
     name: "Cold fluid in (GT10)"
     rego_variable: $GT10_TEMP
+    id: bosch_gt10
     value_factor: 0.1
     unit_of_measurement: "°C"
     device_class: temperature
@@ -38,6 +41,7 @@ sensor:
   - platform: rego1000
     name: "Cold fluid out (GT11)"
     rego_variable: $GT11_TEMP
+    id: bosch_gt11
     value_factor: 0.1
     unit_of_measurement: "°C"
     device_class: temperature

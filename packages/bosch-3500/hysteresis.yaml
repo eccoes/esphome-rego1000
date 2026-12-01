@@ -1,0 +1,32 @@
+# Skalning för min/max/tidsfaktor från originalet; aktuell diff verifieras mot displayen.
+sensor:
+  - platform: rego1000
+    name: "Hysteresis min"
+    rego_variable: $HEATING_1A_DIFF_MIN
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 60s
+    unit_of_measurement: "K"
+
+  - platform: rego1000
+    name: "Hysteresis max"
+    rego_variable: $HEATING_1A_DIFF_MAX
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 60s
+    unit_of_measurement: "K"
+
+  - platform: rego1000
+    name: "Hysteresis time factor"
+    rego_variable: $HEATING_1A_DIFF_CONST
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 60s
+
+  - platform: rego1000
+    name: "Hysteresis current"
+    rego_variable: $HEATING_1A_DIFF
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 30s
+    unit_of_measurement: "K"
