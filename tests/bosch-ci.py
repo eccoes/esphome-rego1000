@@ -23,6 +23,8 @@ def main():
     config = yaml.load(original, Loader=Loader)
     remote = config["packages"]["bosch_3500"]
     external = config["external_components"][0]["source"]
+    require("ref" in remote and "ref" in external, "Both Git refs must be present; external_components ref belongs under source")
+    require("ref" not in config["external_components"][0], "external_components ref must be nested under source")
     require(remote["url"] == external["url"] and remote["ref"] == external["ref"], "Git refs/URLs differ")
     contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
     require(config["esphome"]["name"] == contract["device"], "Device identity changed")

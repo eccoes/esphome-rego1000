@@ -51,9 +51,9 @@ sensor:
     entity_category: diagnostic
     update_interval: 30s
     lambda: |-
-      const auto &raw = id(bosch_compressor_runtime_dhw_raw);
-      if (!raw.has_state() || !std::isfinite(raw.state) || raw.state < 0) return NAN;
-      return raw.state / 3600.0f;
+      auto *raw = id(bosch_compressor_runtime_dhw_raw);
+      if (!raw->has_state() || !std::isfinite(raw->state) || raw->state < 0) return NAN;
+      return raw->state / 3600.0f;
 
   # Preliminärt: antag sekunder, jämför med displayen. Ingen extra CAN-fråga.
   - platform: template
@@ -64,6 +64,6 @@ sensor:
     entity_category: diagnostic
     update_interval: 30s
     lambda: |-
-      const auto &raw = id(bosch_compressor_runtime_heating_raw);
-      if (!raw.has_state() || !std::isfinite(raw.state) || raw.state < 0) return NAN;
-      return raw.state / 3600.0f;
+      auto *raw = id(bosch_compressor_runtime_heating_raw);
+      if (!raw->has_state() || !std::isfinite(raw->state) || raw->state < 0) return NAN;
+      return raw->state / 3600.0f;

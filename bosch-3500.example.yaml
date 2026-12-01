@@ -34,7 +34,7 @@ external_components:
       type: git
       url: https://github.com/eccoes/esphome-rego1000
       # Samma ref i packages och external_components (branch eller commit).
-    ref: main
+      ref: main
     components: [rego1000]
 
 api:
