@@ -1,0 +1,31 @@
+# Temperaturskalning antagen; verifiera mot displayen.
+sensor:
+  - platform: rego1000
+    name: "DHW start temperature"
+    rego_variable: $DHW_GT3_START_TEMP
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 60s
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+
+  - platform: rego1000
+    name: "DHW stop temperature"
+    rego_variable: $DHW_GT3_STOP_TEMP
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 60s
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+
+  - platform: rego1000
+    name: "DHW calculated setpoint"
+    rego_variable: $DHW_CALCULATED_SETPOINT_TEMP
+    value_factor: 0.1
+    accuracy_decimals: 1
+    poll_interval: 60s
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement

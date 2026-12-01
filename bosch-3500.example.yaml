@@ -17,6 +17,14 @@ packages:
       - packages/bosch-3500/additional-heat.yaml
       - packages/bosch-3500/statistics.yaml
       - packages/bosch-3500/operating-status.yaml
+      - packages/bosch-3500/hysteresis.yaml
+      - packages/bosch-3500/heating-curve.yaml
+      - packages/bosch-3500/hot-water.yaml
+      - packages/bosch-3500/diagnostics.yaml
+      - packages/bosch-3500/compressor-statistics.yaml
+      - packages/bosch-3500/calculated-sensors.yaml
+      # Valfritt efter verifiering:
+      # - packages/bosch-3500/energy.yaml
 
 external_components:
   - source:
@@ -31,7 +39,7 @@ api:
 
 ota:
   - platform: esphome
-    password:
+    encryption:
 
 web_server:
   auth:

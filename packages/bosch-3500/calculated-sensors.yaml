@@ -1,0 +1,21 @@
+# Interna givardifferenser, inte nödvändigtvis radiatorernas delta T. Inga extra CAN-frågor.
+sensor:
+  - platform: template
+    name: "Heat fluid delta T"
+    unit_of_measurement: "K"
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: 10s
+    lambda: |-
+      if (!id(bosch_gt8).has_state() || !id(bosch_gt9).has_state()) return NAN;
+      return id(bosch_gt8).state - id(bosch_gt9).state;
+
+  - platform: template
+    name: "Cold fluid delta T"
+    unit_of_measurement: "K"
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: 10s
+    lambda: |-
+      if (!id(bosch_gt10).has_state() || !id(bosch_gt11).has_state()) return NAN;
+      return id(bosch_gt10).state - id(bosch_gt11).state;
