@@ -31,6 +31,8 @@ packages:
       # Optional redundant room sensor diagnostics (see docs/bosch-3500.md).
       # Requires two local ESPHome sensor IDs. Writes default to false.
       # - packages/bosch-3500/room-control.yaml
+      # Optional, writes a pump setting: room sensor influence from HA.
+      # - packages/bosch-3500/room-influence-control.yaml
 
 external_components:
   - source:

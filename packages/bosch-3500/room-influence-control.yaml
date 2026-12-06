@@ -1,0 +1,21 @@
+# Optional: set the pump's room sensor influence (ROOM_INFLUENCE_CONST) from
+# Home Assistant. Separate from room-control.yaml so that nothing in the pump's
+# settings can be changed unless this file is included on purpose.
+#
+# Raw value as the pump stores it (scaling not verified on Bosch: compare with
+# the display before changing). The pump adds about
+#   factor x (room setpoint - room temperature)
+# to the supply setpoint; "Heating setpoint" minus "Curve value (calculated)"
+# shows the result. 0 = room sensor has no influence (curve only).
+# Each change is written once to the pump; nothing writes it automatically.
+number:
+  - platform: rego1000
+    name: "Room sensor influence (set)"
+    icon: mdi:home-thermometer
+    rego_variable: $ROOM_INFLUENCE_CONST
+    min_value: 0
+    max_value: 100
+    step: 1
+    mode: box
+    poll_interval: 60s
+    entity_category: config
