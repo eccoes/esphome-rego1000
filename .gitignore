@@ -17,3 +17,4 @@ __pycache__/
 # Generated local CI configurations
 /bosch-ci-standard.yaml
 /bosch-ci-energy.yaml
+/bosch-ci-room.yaml

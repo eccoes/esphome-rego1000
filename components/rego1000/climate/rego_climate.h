@@ -50,6 +50,26 @@ class RegoRoomAck : public RegoBase {
   uint32_t last_seen_{0}, sequence_{0};
 };
 
+// Read-only poll of one numeric register (the active room setpoint for the
+// neutral fallback). Never written.
+class RegoRoomValue : public RegoBase {
+ public:
+  void publish(float value) override {
+    if (!std::isfinite(value)) return;
+    value_ = value;
+    seen_ = true;
+    last_seen_ = millis();
+  }
+  float value(uint32_t now) const {
+    return seen_ && uint32_t(now - last_seen_) < 60000 ? value_ : room_nan();
+  }
+
+ private:
+  float value_{room_nan()};
+  bool seen_{false};
+  uint32_t last_seen_{0};
+};
+
 class RegoClimate : public Climate, public RegoBase {
 public:
   RegoClimate() {
@@ -67,6 +87,7 @@ public:
     if (this->indoor_sensor != nullptr) {
       if (backup_sensor_ != nullptr) {
         boot_time_ = millis();
+        fault_delay_.start(boot_time_);
         this->indoor_sensor->add_on_raw_state_callback([this](float value) {
           samples_[0].ingest(value, millis(), room_config_);
         });
@@ -100,13 +121,17 @@ public:
     this->indoor_sensor = indoor_sensor;
   }
 
-  void set_redundant_room(sensor::Sensor *backup, RegoRoomAck *ack, bool writes,
-                         bool average, uint32_t timeout_ms, uint32_t recovery_ms,
+  void set_redundant_room(sensor::Sensor *backup, RegoRoomAck *ack, RegoRoomValue *neutral,
+                         bool writes, bool average, bool neutral_fallback, uint32_t fault_delay_ms,
+                         uint32_t timeout_ms, uint32_t recovery_ms,
                          uint16_t recovery_samples, float min_temp, float max_temp, float max_rate) {
     backup_sensor_ = backup;
     room_ack_ = ack;
+    room_neutral_reader_ = neutral;
     room_writes_ = writes;
     room_average_ = average;
+    room_neutral_fallback_ = neutral_fallback;
+    room_fault_delay_ms_ = fault_delay_ms;
     room_config_ = {timeout_ms, recovery_ms, recovery_samples, min_temp, max_temp, max_rate};
   }
 
@@ -129,6 +154,11 @@ public:
     return tx_seen_ && uint32_t(millis() - last_tx_) < 30000 && room_mask() != 0;
   }
   bool room_writes_enabled() const { return room_writes_; }
+  // True while the neutral fallback is what is being sent to the pump.
+  bool room_neutral_sending() const { return neutral_sending_; }
+  float room_neutral_setpoint() const {
+    return room_neutral_reader_ ? room_neutral_reader_->value(millis()) : room_nan();
+  }
 
   void update_redundant_room() {
     const uint32_t now = millis();
@@ -141,21 +171,27 @@ public:
       this->publish_state();
     }
     if (!room_writes_) return;  // Observe only, including no emulator frames.
+    const float send = room_value_to_send(temp, room_neutral_fallback_,
+                                          room_neutral_setpoint(), this->target_temperature);
     bool sent = false;
     // Existing emulation uses the setpoint reply's inferred payload length.
     // For the new Bosch path refuse any unexpected width instead of guessing.
-    if (valid && this->inferred_data_len == 2) {
+    if (std::isfinite(send) && this->inferred_data_len == 2) {
       const bool dial_ok = this->send_data(INDOOR_THERMOSTAT_DIAL_CAN_ID, INDOOR_THERMOSTAT_DIAL_MIDPOINT);
-      const bool temp_ok = this->send_data(INDOOR_THERMOSTAT_TEMP_CAN_ID, std::lround(temp * 10.0f));
+      const bool temp_ok = this->send_data(INDOOR_THERMOSTAT_TEMP_CAN_ID, std::lround(send * 10.0f));
       sent = dial_ok && temp_ok;
       if (sent) {
         last_tx_ = now;
         tx_seen_ = true;
       }
     }
-    // Never retransmit an old temperature on total sensor loss.
+    neutral_sending_ = sent && !valid;
+    // Neutral fallback: no register is ever written.
+    if (room_neutral_fallback_ || room_ack_ == nullptr) return;
+    // Acknowledgement fallback (opt-in): never retransmit an old temperature;
+    // a fault must last fault_delay before GT5 is touched, boot included.
     const bool tx_stale = uint32_t(now - (tx_seen_ ? last_tx_ : boot_time_)) >= 30000;
-    const bool fault = !valid || tx_stale;
+    const bool fault = fault_delay_.update(!valid || tx_stale, now, room_fault_delay_ms_);
     ack_policy_.tick(now, room_ack_->known(now), room_ack_->active(), room_ack_->sequence(),
                      fault, valid && sent);
     const int request = ack_policy_.request();
@@ -194,8 +230,13 @@ public:
   }
 
   void control(const ClimateCall &call) override {
-    // The optional Bosch package defaults to read-only diagnostics.
-    if (backup_sensor_ != nullptr && !room_writes_) return;
+    // The optional Bosch package defaults to read-only diagnostics. Publish the
+    // unchanged target so Home Assistant does not show a setpoint never sent.
+    if (backup_sensor_ != nullptr && !room_writes_) {
+      ESP_LOGW(TAG, "Room setpoint write ignored: writes are disabled");
+      this->publish_state();
+      return;
+    }
     if (!call.get_target_temperature().has_value())
       return;
 
@@ -215,6 +256,10 @@ protected:
   sensor::Sensor *indoor_sensor{nullptr};
   sensor::Sensor *backup_sensor_{nullptr};
   RegoRoomAck *room_ack_{nullptr};
+  RegoRoomValue *room_neutral_reader_{nullptr};
+  FaultDelay fault_delay_;
+  bool room_neutral_fallback_{true}, neutral_sending_{false};
+  uint32_t room_fault_delay_ms_{600000};
   RoomSampleConfig room_config_{};
   RoomSample samples_[2];
   RoomAckPolicy ack_policy_;

@@ -5,7 +5,11 @@
 
 using namespace rego;
 int main() {
+  // Short limits, as for locally sampled sensors (defaults are for HA).
   RoomSampleConfig cfg;
+  cfg.timeout_ms = 180000;
+  cfg.recovery_ms = 120000;
+  cfg.recovery_samples = 5;
   RoomSample primary, backup;
   assert(room_source_mask(primary, backup, 0, cfg) == 0);
   for (uint32_t t = 0; t <= 120000; t += 30000) {
@@ -69,5 +73,37 @@ int main() {
   }
   failed.tick(91000, true, true, 2, true, false);
   assert(failed.request() == -1 && failed.retry_exhausted());
+  // Defaults: a Home Assistant sensor that only reports on change (here every
+  // 20 min) stays valid; one silent for more than 60 min does not.
+  RoomSampleConfig ha;
+  RoomSample kitchen;
+  kitchen.ingest(21.0f, 0, ha);
+  assert(kitchen.usable(0, ha));  // first value right after boot
+  for (uint32_t t = 20u * 60000u; t <= 6u * 3600000u; t += 20u * 60000u) {
+    kitchen.ingest(21.0f + float((t / 60000u) % 3) * 0.1f, t, ha);
+    assert(kitchen.usable(t + 19u * 60000u, ha));
+  }
+  assert(!kitchen.usable(6u * 3600000u + 61u * 60000u, ha));
+
+  // Neutral fallback: room temperature if valid, else active setpoint, else base.
+  assert(room_value_to_send(21.4f, true, 20.0f, 19.0f) == 21.4f);
+  assert(room_value_to_send(room_nan(), true, 20.0f, 19.0f) == 20.0f);
+  assert(room_value_to_send(room_nan(), true, room_nan(), 19.0f) == 19.0f);
+  assert(std::isnan(room_value_to_send(room_nan(), true, room_nan(), room_nan())));
+  assert(std::isnan(room_value_to_send(room_nan(), false, 20.0f, 19.0f)));
+
+  // Fault delay: boot counts as fault time from start; a short gap never acts.
+  FaultDelay delay;
+  delay.start(1000);
+  assert(!delay.update(true, 120000, 600000));   // boot, sensors not valid yet
+  assert(!delay.update(false, 150000, 600000));  // valid
+  assert(!delay.update(true, 160000, 600000));   // short gap
+  assert(!delay.update(true, 700000, 600000));
+  assert(delay.update(true, 760000, 600000));    // 10 min of fault
+  assert(!delay.update(false, 770000, 600000));
+  FaultDelay boot;
+  boot.start(0);
+  assert(!boot.update(true, 599000, 600000) && boot.update(true, 600000, 600000));
+
   std::cout << "Room sensor policy checks passed\n";
 }

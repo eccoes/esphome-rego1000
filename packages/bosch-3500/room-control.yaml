@@ -1,10 +1,26 @@
 # Optional Bosch room control. Supply two independent real sensor IDs locally.
 # No control frames or register writes until explicitly enabled after verification.
+#
+# Example in the local bergvarmepump.yaml (Home Assistant sensors):
+#   sensor:
+#     - platform: homeassistant
+#       id: room_sensor_primary
+#       entity_id: sensor.kok_temperatur_temperatur_2
+#     - platform: homeassistant
+#       id: room_sensor_backup
+#       entity_id: sensor.vardagsrum_temperatur
+#
+# fallback: neutral_setpoint (default) - with no valid sensor the pump's own
+#   active room setpoint is sent as room temperature: room influence 0, the
+#   pump runs on the outdoor curve, no alarm and NO register write.
+# fallback: disable_acknowledgement - stop sending and write GT5_KVITTERAD = 0
+#   after fault_delay (register meaning on Bosch not verified).
 substitutions:
   bosch_room_primary_id: room_sensor_primary
   bosch_room_backup_id: room_sensor_backup
   bosch_room_enable_writes: "false"
-  bosch_room_mode: average
+  bosch_room_mode: primary
+  bosch_room_fallback: neutral_setpoint
 
 climate:
   - platform: rego1000
@@ -15,11 +31,16 @@ climate:
     redundant_room_sensor:
       backup_sensor_id: ${bosch_room_backup_id}
       ack_variable: $GT5_KVITTERAD
+      neutral_setpoint_variable: $ROOM_SETPOINT_TEMP
+      fallback: ${bosch_room_fallback}
+      fault_delay: 600s
       enable_writes: ${bosch_room_enable_writes}
       mode: ${bosch_room_mode}
-      timeout: 180s
-      recovery_time: 120s
-      recovery_samples: 5
+      # Home Assistant delivers values only on change: allow an hour, accept
+      # the first value again right away.
+      timeout: 3600s
+      recovery_time: 0s
+      recovery_samples: 1
       min_temperature: 5
       max_temperature: 35
       max_rate_per_min: 2
@@ -38,14 +59,14 @@ sensor:
     unit_of_measurement: s
     accuracy_decimals: 0
     entity_category: diagnostic
-    update_interval: 5s
+    update_interval: 60s
     lambda: return id(bosch_room_climate).room_age(0);
   - platform: template
     name: "Indoor sensor 2 data age"
     unit_of_measurement: s
     accuracy_decimals: 0
     entity_category: diagnostic
-    update_interval: 5s
+    update_interval: 60s
     lambda: return id(bosch_room_climate).room_age(1);
   - platform: template
     name: "Indoor sensor difference"
@@ -59,6 +80,14 @@ sensor:
     entity_category: diagnostic
     update_interval: 5s
     lambda: return id(bosch_room_climate).room_ack_state();
+  - platform: template
+    name: "Room setpoint (active)"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    accuracy_decimals: 1
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: return id(bosch_room_climate).room_neutral_setpoint();
   - platform: rego1000
     name: "Room sensor influence factor"
     rego_variable: $ROOM_INFLUENCE_CONST
@@ -101,6 +130,10 @@ binary_sensor:
   - platform: template
     name: "Indoor sensor fallback active"
     lambda: return id(bosch_room_climate).room_mask() == 0;
+  - platform: template
+    name: "Room sensor neutral fallback sending"
+    device_class: problem
+    lambda: return id(bosch_room_climate).room_neutral_sending();
   - platform: template
     name: "Room sensor automatically disabled"
     entity_category: diagnostic

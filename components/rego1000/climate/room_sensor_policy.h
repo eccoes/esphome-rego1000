@@ -5,10 +5,13 @@
 #include <limits>
 
 namespace rego {
+// Defaults fit Home Assistant sensors, which only deliver a value when the
+// temperature CHANGES (often every 5-30 min for a room). Locally sampled
+// sensors that report every few seconds can use much shorter limits.
 struct RoomSampleConfig {
-  uint32_t timeout_ms{180000};
-  uint32_t recovery_ms{120000};
-  uint16_t recovery_samples{5};
+  uint32_t timeout_ms{3600000};
+  uint32_t recovery_ms{0};
+  uint16_t recovery_samples{1};
   float min_temp{5.0f};
   float max_temp{35.0f};
   float max_rate_per_min{2.0f};
@@ -75,6 +78,36 @@ inline float room_effective(const RoomSample &primary, const RoomSample &backup,
   if (mask == 2) return backup.value();
   return room_nan();
 }
+
+// What the emulated room sensor sends. With a valid room temperature: that.
+// In neutral fallback the pump's own room setpoint is sent instead, so the
+// room deviation - and with it the room influence - is zero and the pump runs
+// on its outdoor heating curve without a room sensor alarm and without any
+// register write. NaN = send nothing.
+inline float room_value_to_send(float effective, bool neutral_fallback,
+                                float active_setpoint, float base_setpoint) {
+  if (std::isfinite(effective)) return effective;
+  if (!neutral_fallback) return room_nan();
+  if (std::isfinite(active_setpoint)) return active_setpoint;
+  return std::isfinite(base_setpoint) ? base_setpoint : room_nan();
+}
+
+// A fault only counts once it has lasted delay_ms. The time before the first
+// update (boot) counts as fault time from boot, so a reboot never acts before
+// the sensors had delay_ms to deliver.
+class FaultDelay {
+ public:
+  bool update(bool fault, uint32_t now, uint32_t delay_ms) {
+    if (!started_) { started_ = true; since_ = now; }
+    if (!fault) { since_ = now; active_ = false; return false; }
+    if (!active_ && uint32_t(now - since_) >= delay_ms) active_ = true;
+    return active_;
+  }
+  void start(uint32_t now) { started_ = true; since_ = now; active_ = false; }
+ private:
+  bool started_{false}, active_{false};
+  uint32_t since_{0};
+};
 
 // Only a confirmed automatic disable grants permission to re-enable. A false
 // register at boot or a manual disable during healthy operation stays false.

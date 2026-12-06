@@ -43,6 +43,7 @@ def main():
     room_data = yaml.safe_load((ROOT / room).read_text(encoding="utf-8"))
     require(room_data["substitutions"]["bosch_room_enable_writes"] == "false", "Room writes must default to disabled")
     require(room_data["climate"][0]["redundant_room_sensor"]["ack_variable"] == "$GT5_KVITTERAD", "Unexpected room acknowledgement register")
+    require(room_data["substitutions"]["bosch_room_fallback"] == "neutral_setpoint", "Room fallback must default to neutral setpoint (no register writes)")
     actual, variables = {}, {}
     polled, ids = set(), set()
     for path in all_paths:
