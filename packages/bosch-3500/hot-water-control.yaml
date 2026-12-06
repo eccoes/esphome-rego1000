@@ -1,0 +1,63 @@
+# Optional: set the pump's hot-water start/stop temperatures from Home
+# Assistant. Separate file so nothing in the pump's settings can be changed
+# unless this file is included on purpose. Each change is written once when
+# you change it; nothing writes these automatically.
+#
+# How the Rego 1000 uses them (verify against the display):
+#   start: hot water starts when the tank sensor GT3 falls below this value
+#   stop:  hot water stops when the supply sensor GT8 reaches this value
+# There is one pair for Comfort and one for Economy ("DHW economy state raw"
+# shows which one is active). "DHW start temperature" / "DHW stop temperature"
+# in hot-water.yaml show what the pump currently uses.
+#
+# Keep start well below stop (the pump does not get both values at once).
+# Below about 50-55 °C in the tank, consider legionella; the pump's weekly
+# extra hot water (XDHW) is a separate setting.
+number:
+  - platform: rego1000
+    name: "DHW GT3 start comfort (set)"
+    rego_variable: $DHW_GT3_START_TEMP_COMFORT
+    value_factor: 0.1
+    unit_of_measurement: "°C"
+    min_value: 35
+    max_value: 60
+    step: 1
+    mode: box
+    poll_interval: 60s
+    entity_category: config
+
+  - platform: rego1000
+    name: "DHW GT3 start economy (set)"
+    rego_variable: $DHW_GT3_START_TEMP_ECONOMY
+    value_factor: 0.1
+    unit_of_measurement: "°C"
+    min_value: 35
+    max_value: 60
+    step: 1
+    mode: box
+    poll_interval: 60s
+    entity_category: config
+
+  - platform: rego1000
+    name: "DHW GT8 stop comfort (set)"
+    rego_variable: $DHW_GT8_STOP_TEMP_COMFORT
+    value_factor: 0.1
+    unit_of_measurement: "°C"
+    min_value: 45
+    max_value: 65
+    step: 1
+    mode: box
+    poll_interval: 60s
+    entity_category: config
+
+  - platform: rego1000
+    name: "DHW GT8 stop economy (set)"
+    rego_variable: $DHW_GT8_STOP_TEMP_ECONOMY
+    value_factor: 0.1
+    unit_of_measurement: "°C"
+    min_value: 45
+    max_value: 65
+    step: 1
+    mode: box
+    poll_interval: 60s
+    entity_category: config

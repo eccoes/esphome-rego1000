@@ -33,6 +33,8 @@ packages:
       # - packages/bosch-3500/room-control.yaml
       # Optional, writes a pump setting: room sensor influence from HA.
       # - packages/bosch-3500/room-influence-control.yaml
+      # Optional, writes pump settings: hot-water start/stop temperatures.
+      # - packages/bosch-3500/hot-water-control.yaml
 
 external_components:
   - source:
