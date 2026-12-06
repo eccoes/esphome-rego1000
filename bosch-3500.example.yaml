@@ -43,6 +43,10 @@ external_components:
 api:
   encryption:
     key: !secret bosch_api_key
+  # Starta inte om när Home Assistant är borta (standard 15 min). En omstart
+  # avbryter CAN-läsningen och, med rumsgivarpaketet, rumsgivarramarna till
+  # pumpen. ESP:n klarar sig själv utan Home Assistant.
+  reboot_timeout: 0s
 
 ota:
   - platform: esphome

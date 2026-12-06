@@ -29,6 +29,7 @@ def main():
     contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
     require(config["esphome"]["name"] == contract["device"], "Device identity changed")
     require(config["api"]["encryption"]["key"] == {"secret": "bosch_api_key"}, "API encryption missing")
+    require(str(config["api"].get("reboot_timeout")) in ("0s", "0"), "api reboot_timeout must be 0s (no reboot while Home Assistant is down)")
     ota = config["ota"]
     require(len(ota) == 1 and ota[0]["platform"] == "esphome" and "encryption" in ota[0] and ota[0]["encryption"] in (None, {}) and "password" not in ota[0], "OTA must require encryption inherited from API")
     require("auth" in config["web_server"], "Web authentication missing")
