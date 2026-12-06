@@ -36,8 +36,13 @@ def main():
     energy = "packages/bosch-3500/energy.yaml"
     require(energy not in standard, "Experimental energy enabled by default")
     require(len(standard) == len(set(standard)), "Duplicate package")
+    room = "packages/bosch-3500/room-control.yaml"
+    require(room not in standard, "Room control must remain opt-in")
     all_paths = standard + [energy]
-    require(set(all_paths) == {str(path.relative_to(ROOT)) for path in (ROOT / "packages/bosch-3500").glob("*.yaml")}, "Package missing from test")
+    require(set(all_paths + [room]) == {str(path.relative_to(ROOT)) for path in (ROOT / "packages/bosch-3500").glob("*.yaml")}, "Package missing from test")
+    room_data = yaml.safe_load((ROOT / room).read_text(encoding="utf-8"))
+    require(room_data["substitutions"]["bosch_room_enable_writes"] == "false", "Room writes must default to disabled")
+    require(room_data["climate"][0]["redundant_room_sensor"]["ack_variable"] == "$GT5_KVITTERAD", "Unexpected room acknowledgement register")
     actual, variables = {}, {}
     polled, ids = set(), set()
     for path in all_paths:
@@ -71,11 +76,14 @@ def main():
     require(("sensor", "Rego uptime") in actual and ("binary_sensor", "Rego CAN data OK") in actual, "Communication diagnostics missing")
     print(f"PASS: {len(contract['entities'])} existing identities protected, {len(actual)} total entities, {len(polled)} unique polled registers")
     if "--generate" in sys.argv:
-        for suffix, paths in (("standard", standard), ("energy", all_paths)):
+        for suffix, paths in (("standard", standard), ("energy", all_paths), ("room", standard + [room])):
             local_packages = "packages:\n" + "".join(f"  package_{i}: !include {path}\n" for i, path in enumerate(paths))
             local_external = "external_components:\n  - source:\n      type: local\n      path: components\n    components: [rego1000]\n"
             local = re.sub(r"(?ms)^packages:\n.*?(?=^external_components:)", lambda _: local_packages + "\n", original)
             local = re.sub(r"(?ms)^external_components:\n.*?(?=^api:)", lambda _: local_external + "\n", local)
+            if suffix == "room":
+                # Compile-only sources; no real temperature or CAN writes.
+                local += "\nsensor:\n  - platform: template\n    id: room_sensor_primary\n    update_interval: never\n  - platform: template\n    id: room_sensor_backup\n    update_interval: never\n"
             target = ROOT / f"bosch-ci-{suffix}.yaml"
             target.write_text(local, encoding="utf-8")
             print(f"Generated {target.name}")

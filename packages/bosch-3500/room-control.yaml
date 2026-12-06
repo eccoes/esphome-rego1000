@@ -1,0 +1,135 @@
+# Optional Bosch room control. Supply two independent real sensor IDs locally.
+# No control frames or register writes until explicitly enabled after verification.
+substitutions:
+  bosch_room_primary_id: room_sensor_primary
+  bosch_room_backup_id: room_sensor_backup
+  bosch_room_enable_writes: "false"
+  bosch_room_mode: average
+
+climate:
+  - platform: rego1000
+    id: bosch_room_climate
+    name: "Indoor room control"
+    rego_setpoint_variable: $ROOM_SETPOINT_BASE_TEMP
+    sensor_id: ${bosch_room_primary_id}
+    redundant_room_sensor:
+      backup_sensor_id: ${bosch_room_backup_id}
+      ack_variable: $GT5_KVITTERAD
+      enable_writes: ${bosch_room_enable_writes}
+      mode: ${bosch_room_mode}
+      timeout: 180s
+      recovery_time: 120s
+      recovery_samples: 5
+      min_temperature: 5
+      max_temperature: 35
+      max_rate_per_min: 2
+
+sensor:
+  - platform: template
+    name: "Effective indoor temperature"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: 5s
+    lambda: return id(bosch_room_climate).room_temperature();
+  - platform: template
+    name: "Indoor sensor 1 data age"
+    unit_of_measurement: s
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: 5s
+    lambda: return id(bosch_room_climate).room_age(0);
+  - platform: template
+    name: "Indoor sensor 2 data age"
+    unit_of_measurement: s
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: 5s
+    lambda: return id(bosch_room_climate).room_age(1);
+  - platform: template
+    name: "Indoor sensor difference"
+    unit_of_measurement: "K"
+    accuracy_decimals: 1
+    update_interval: 5s
+    lambda: return id(bosch_room_climate).room_difference();
+  - platform: template
+    name: "Room sensor acknowledgement readback"
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: 5s
+    lambda: return id(bosch_room_climate).room_ack_state();
+  - platform: rego1000
+    name: "Room sensor influence factor"
+    rego_variable: $ROOM_INFLUENCE_CONST
+    poll_interval: 60s
+    accuracy_decimals: 0
+    filters:
+      - timeout: 180s
+  - platform: rego1000
+    name: "Room sensor connected raw"
+    rego_variable: $GT5_ANSLUTEN
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    filters:
+      - timeout: 30s
+  - platform: rego1000
+    name: "Room sensor status raw"
+    rego_variable: $GT5_STATUS
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    filters:
+      - timeout: 30s
+  - platform: rego1000
+    name: "Room sensor temperature (GT5)"
+    rego_variable: $GT5_TEMP
+    value_factor: 0.1
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - timeout: 30s
+
+binary_sensor:
+  - platform: template
+    name: "Indoor sensor 1 valid"
+    lambda: return (id(bosch_room_climate).room_mask() & 1) != 0;
+  - platform: template
+    name: "Indoor sensor 2 valid"
+    lambda: return (id(bosch_room_climate).room_mask() & 2) != 0;
+  - platform: template
+    name: "Indoor sensor fallback active"
+    lambda: return id(bosch_room_climate).room_mask() == 0;
+  - platform: template
+    name: "Room sensor automatically disabled"
+    entity_category: diagnostic
+    lambda: return id(bosch_room_climate).room_auto_disabled();
+  - platform: template
+    name: "Room sensor write retry exhausted"
+    entity_category: diagnostic
+    lambda: return id(bosch_room_climate).room_retry_exhausted();
+  - platform: template
+    name: "Room sensor CAN transmission recent"
+    entity_category: diagnostic
+    lambda: return id(bosch_room_climate).room_tx_ok();
+  - platform: template
+    name: "Room sensor writes enabled"
+    entity_category: diagnostic
+    lambda: return id(bosch_room_climate).room_writes_enabled();
+  - platform: template
+    name: "Indoor sensor difference warning"
+    device_class: problem
+    lambda: return id(bosch_room_climate).room_difference() > 1.5f;
+
+text_sensor:
+  - platform: template
+    name: "Indoor sensor active source"
+    update_interval: 5s
+    lambda: |-
+      switch (id(bosch_room_climate).room_mask()) {
+        case 1: return {"Primary"};
+        case 2: return {"Backup"};
+        case 3: return {"Both valid"};
+        default: return {"No valid sensor"};
+      }
