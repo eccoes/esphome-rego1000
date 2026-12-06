@@ -118,6 +118,11 @@ sensor:
     state_class: measurement
     accuracy_decimals: 1
     filters:
+      # 0xDEAD (-8531 raw = -853.1 °C): the pump has no room sensor value
+      # (not acknowledged or no frames). Show unavailable instead.
+      - lambda: |-
+          if (std::fabs(x + 853.1f) < 0.05f) return {};
+          return x;
       - timeout: 30s
 
 binary_sensor:
@@ -154,6 +159,15 @@ binary_sensor:
     name: "Indoor sensor difference warning"
     device_class: problem
     lambda: return id(bosch_room_climate).room_difference() > 1.5f;
+
+# Acknowledge the room sensor in the pump (same as on the display). Only works
+# with writes enabled and while room temperature frames are being sent.
+button:
+  - platform: template
+    name: "Acknowledge room sensor"
+    icon: mdi:thermometer-check
+    on_press:
+      - lambda: id(bosch_room_climate).room_acknowledge();
 
 text_sensor:
   - platform: template

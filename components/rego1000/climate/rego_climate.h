@@ -154,6 +154,25 @@ public:
     return tx_seen_ && uint32_t(esphome::millis() - last_tx_) < 30000 && room_mask() != 0;
   }
   bool room_writes_enabled() const { return room_writes_; }
+  // Manual acknowledgement of the room sensor in the pump (GT5_KVITTERAD = 1),
+  // from a button in Home Assistant. The pump only uses the room sensor once
+  // it is acknowledged (on the display or here). Refused unless writes are
+  // enabled and temperature frames are actually being sent, so the pump is
+  // never told to use a silent room sensor.
+  bool room_acknowledge() {
+    if (!room_writes_ || room_ack_ == nullptr) {
+      ESP_LOGW(TAG, "Room sensor acknowledge refused: writes disabled or no ack_variable");
+      return false;
+    }
+    if (!tx_seen_ || uint32_t(esphome::millis() - last_tx_) >= 30000) {
+      ESP_LOGW(TAG, "Room sensor acknowledge refused: no room temperature frames sent in the last 30 s");
+      return false;
+    }
+    const bool ok = room_ack_->request(true);
+    ESP_LOGI(TAG, "Room sensor acknowledge %s", ok ? "sent" : "not sent (acknowledgement register not read yet)");
+    return ok;
+  }
+
   // True while the neutral fallback is what is being sent to the pump.
   bool room_neutral_sending() const { return neutral_sending_; }
   float room_neutral_setpoint() const {
@@ -184,6 +203,10 @@ public:
         last_tx_ = now;
         tx_seen_ = true;
       }
+    } else if (std::isfinite(send) && uint32_t(now - last_block_log_) >= 60000) {
+      last_block_log_ = now;
+      ESP_LOGW(TAG, "Room temperature not sent: setpoint reply length is %u bytes (2 required)",
+               (unsigned) this->inferred_data_len);
     }
     neutral_sending_ = sent && !valid;
     // Neutral fallback: no register is ever written.
@@ -259,7 +282,7 @@ protected:
   RegoRoomValue *room_neutral_reader_{nullptr};
   FaultDelay fault_delay_;
   bool room_neutral_fallback_{true}, neutral_sending_{false};
-  uint32_t room_fault_delay_ms_{600000};
+  uint32_t room_fault_delay_ms_{600000}, last_block_log_{0};
   RoomSampleConfig room_config_{};
   RoomSample samples_[2];
   RoomAckPolicy ack_policy_;
