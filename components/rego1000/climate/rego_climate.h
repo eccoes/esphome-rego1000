@@ -28,7 +28,7 @@ class RegoRoomAck : public RegoBase {
     if (value != 0.0f && value != 1.0f) return;
     active_ = value == 1.0f;
     seen_ = true;
-    last_seen_ = millis();
+    last_seen_ = esphome::millis();
     ++sequence_;
   }
 
@@ -39,7 +39,7 @@ class RegoRoomAck : public RegoBase {
   uint32_t sequence() const { return sequence_; }
 
   bool request(bool active) {
-    if (!known(millis())) return false;
+    if (!known(esphome::millis())) return false;
     if (!this->send_data(this->can_poll_id, active ? 1 : 0)) return false;
     this->schedule_readback();
     return true;
@@ -58,7 +58,7 @@ class RegoRoomValue : public RegoBase {
     if (!std::isfinite(value)) return;
     value_ = value;
     seen_ = true;
-    last_seen_ = millis();
+    last_seen_ = esphome::millis();
   }
   float value(uint32_t now) const {
     return seen_ && uint32_t(now - last_seen_) < 60000 ? value_ : room_nan();
@@ -86,13 +86,13 @@ public:
     this->set_timeout(SCHED_ID_INITIAL_POLL, 1000, [this]() { this->rego_poll(); });
     if (this->indoor_sensor != nullptr) {
       if (backup_sensor_ != nullptr) {
-        boot_time_ = millis();
+        boot_time_ = esphome::millis();
         fault_delay_.start(boot_time_);
         this->indoor_sensor->add_on_raw_state_callback([this](float value) {
-          samples_[0].ingest(value, millis(), room_config_);
+          samples_[0].ingest(value, esphome::millis(), room_config_);
         });
         backup_sensor_->add_on_raw_state_callback([this](float value) {
-          samples_[1].ingest(value, millis(), room_config_);
+          samples_[1].ingest(value, esphome::millis(), room_config_);
         });
       }
       this->set_interval(SCHED_ID_INDOOR_TEMP, 5000, [this]() { this->update_indoor_temperature(); });
@@ -136,32 +136,32 @@ public:
   }
 
   unsigned room_mask() const {
-    return room_source_mask(samples_[0], samples_[1], millis(), room_config_);
+    return room_source_mask(samples_[0], samples_[1], esphome::millis(), room_config_);
   }
   float room_temperature() const {
     return room_effective(samples_[0], samples_[1], room_mask(), room_average_);
   }
-  float room_age(unsigned source) const { return samples_[source].age_seconds(millis()); }
+  float room_age(unsigned source) const { return samples_[source].age_seconds(esphome::millis()); }
   float room_difference() const {
     return room_mask() == 3 ? std::fabs(samples_[0].value() - samples_[1].value()) : room_nan();
   }
   float room_ack_state() const {
-    return room_ack_ && room_ack_->known(millis()) ? (room_ack_->active() ? 1.0f : 0.0f) : room_nan();
+    return room_ack_ && room_ack_->known(esphome::millis()) ? (room_ack_->active() ? 1.0f : 0.0f) : room_nan();
   }
   bool room_auto_disabled() const { return ack_policy_.auto_disabled(); }
   bool room_retry_exhausted() const { return ack_policy_.retry_exhausted(); }
   bool room_tx_ok() const {
-    return tx_seen_ && uint32_t(millis() - last_tx_) < 30000 && room_mask() != 0;
+    return tx_seen_ && uint32_t(esphome::millis() - last_tx_) < 30000 && room_mask() != 0;
   }
   bool room_writes_enabled() const { return room_writes_; }
   // True while the neutral fallback is what is being sent to the pump.
   bool room_neutral_sending() const { return neutral_sending_; }
   float room_neutral_setpoint() const {
-    return room_neutral_reader_ ? room_neutral_reader_->value(millis()) : room_nan();
+    return room_neutral_reader_ ? room_neutral_reader_->value(esphome::millis()) : room_nan();
   }
 
   void update_redundant_room() {
-    const uint32_t now = millis();
+    const uint32_t now = esphome::millis();
     const float temp = room_temperature();
     const bool valid = std::isfinite(temp);
     if ((valid && (!std::isfinite(this->current_temperature) ||
