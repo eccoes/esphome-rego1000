@@ -51,7 +51,7 @@ Rego uptime rapporteras var 30 s, Rego CAN data OK är true endast när kompress
 
 ## Valfritt läspaket: v5-probe.yaml
 
-Läser elpatronens tak när kompressorn går (`ADDITIONAL_EFFECT_LIMITATION_COMPRESSOR`, 0,1 kW), max utetemperatur (0,1 °C), fördröjning (min) och användarspärr, samt pumparna G1/G2/G3 på/av. Skriver ingenting. Elpatronens steg läses inte: enligt originalprojektets mätning är stegreläer och utsignal alltid 0, så på/av tas från `Additional heat` och effekten från elmätarens steg (3 kW per steg).
+Läser elpatronens tak när kompressorn går (`ADDITIONAL_EFFECT_LIMITATION_COMPRESSOR`, 0,1 kW), max utetemperatur (0,1 °C), fördröjning (min) och användarspärr, samt pumparna G1/G2/G3 på/av och elpatronens utsignal i procent (`TILLSKOTT_UTSIGNAL_UT`, råvärde). Skriver ingenting. Utsignalen var 0 % i originalprojektets korta prov på första steget, men Bosch-displayen visar procent för eltillskott vid kyla; den loggas för att prövas mot elmätaren när elpatronen går (bara under +1 °C ute). `ADDITIONAL_SIGNAL raw` i `energy.yaml` jämförs samtidigt. Elpatronens steg läses inte: enligt originalprojektets mätning är stegreläer och utsignal alltid 0, så på/av tas från `Additional heat` och effekten från elmätarens steg (3 kW per steg).
 
 Provat på Bosch 3500 och borttaget: kompressorström (`HW_COMPRESSOR_CURRENT`) och frekvens gav 0 under kompressordrift, pumphastigheterna (`HW_PUMP_G2/G3_ANALOG`) gav 0 trots att pumparna gick.
 
