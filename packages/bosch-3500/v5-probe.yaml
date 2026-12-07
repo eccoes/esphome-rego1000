@@ -13,6 +13,10 @@
 #     går (0,1 kW). 3,0 kW ger högst första steget.
 #   Additional heat max outdoor temperature / delay / user blocked: varför
 #     elpatronen är spärrad eller fördröjd.
+#   Additional heat output percent:   elpatronens utsignal i % (det displayen
+#     visar som eltillskott vid kyla). 0 % i originalprojektets korta prov
+#     på första steget; loggas här så att den kan prövas vid riktig kyla.
+#     Elpatronen är spärrad över +1 °C ute (max outdoor temperature).
 #   Pump G1/G2/G3 digital:            pumpar på/av
 #     G1 = värmebärare, G3 = köldbärare (brine) enligt Rego-namngivning;
 #     G2 = cirkulationspump/krets, bekräftas mot "Kör"-sensorerna.
@@ -93,3 +97,13 @@ sensor:
     entity_category: diagnostic
     filters:
       - timeout: 180s
+
+  - platform: rego1000
+    name: "Additional heat output percent raw"
+    rego_variable: $TILLSKOTT_UTSIGNAL_UT
+    value_factor: 1
+    accuracy_decimals: 0
+    poll_interval: 30s
+    entity_category: diagnostic
+    filters:
+      - timeout: 90s
