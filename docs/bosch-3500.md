@@ -49,6 +49,10 @@ Rego uptime rapporteras var 30 s, Rego CAN data OK är true endast när kompress
 - CI: lokal identitets- och konfigurationskontroll, validering och full kompilering med och utan energipaket. Originalets workflow kvar. CI bevisar kompilering, inte verklig CAN-trafik.
 - Praktiskt test efter teknikerinstallation: kontrollera att status är okänd vid uppstart före första ram, att normal drift och identiska återkommande ramar håller status giltig, att uteblivna ramar ger unknown och CAN OK false efter 90 s, att nya ramar återställer status, samt att utebliven uptime eller omstart blir okänd i analysen. Testa också numerisk timeout, delta T och återhämtning. Verifiera med loggar och InfluxDB; inga praktiska testresultat påstås här.
 
+## Valfritt läspaket: v5-probe.yaml
+
+Läser register som kan förbättra elberäkningen i V5: elpatronens stegreläer (`ADDITIONAL_ELECTRIC_SIGNAL_OUT_1..4`) och antal steg, kompressorström (`HW_COMPRESSOR_CURRENT`) och frekvens, samt pumparna G1/G2/G3 (på/av och hastighet). Skriver ingenting. Alla värden är råa och overifierade på Bosch 3500. Verifiera: stegen mot `Additional heat` och elmätarens steg (3 kW per steg vid 9 kW), kompressorströmmen mot kompressorns på/av och mätarens steg, pumparna mot `Heat carrier pump`/`Cold fluid pump`.
+
 ## Experimentellt tillval: två redundanta rumsgivare
 
 `packages/bosch-3500/room-control.yaml` ingår inte i standardkonfigurationen. Två olika ESPHome-sensor-ID:n behövs, definierade lokalt; paketet väljer inte sensorhårdvara eller anslutningssätt. I den lokala konfigurationen kan substitutionerna `bosch_room_primary_id` och `bosch_room_backup_id` ange befintliga ID:n. `bosch_room_mode` är `primary` (standard i paketet: primär i första hand, reserv annars) eller `average`. Exempel med Home Assistant-sensorer finns överst i paketet. `bosch_room_enable_writes` är **false** som standard: inga emulerade ramar, register- eller börvärdesskrivningar sker i observationsläget. Behåll standardläget tills en fackkunnig har verifierat protokoll, register och reservdrift på den faktiska Bosch-pumpen. Inte en färdig driftsättning.
