@@ -5,10 +5,10 @@
 #   sensor:
 #     - platform: homeassistant
 #       id: room_sensor_primary
-#       entity_id: sensor.kok_temperatur_temperatur_2
+#       entity_id: sensor.room_temperature_primary
 #     - platform: homeassistant
 #       id: room_sensor_backup
-#       entity_id: sensor.vardagsrum_temperatur
+#       entity_id: sensor.room_temperature_backup
 #
 # fallback: neutral_setpoint (default) - with no valid sensor the pump's own
 #   active room setpoint is sent as room temperature: room influence 0, the
