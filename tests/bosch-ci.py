@@ -29,6 +29,7 @@ def main():
     contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
     require(config["esphome"]["name"] == contract["device"], "Device identity changed")
     require(config["api"]["encryption"]["key"] == {"secret": "bosch_api_key"}, "API encryption missing")
+    require(str(config["api"].get("reboot_timeout")) in ("0s", "0"), "api reboot_timeout must be 0s (no reboot while Home Assistant is down)")
     ota = config["ota"]
     require(len(ota) == 1 and ota[0]["platform"] == "esphome" and "encryption" in ota[0] and ota[0]["encryption"] in (None, {}) and "password" not in ota[0], "OTA must require encryption inherited from API")
     require("auth" in config["web_server"], "Web authentication missing")
@@ -36,8 +37,18 @@ def main():
     energy = "packages/bosch-3500/energy.yaml"
     require(energy not in standard, "Experimental energy enabled by default")
     require(len(standard) == len(set(standard)), "Duplicate package")
+    room = "packages/bosch-3500/room-control.yaml"
+    influence = "packages/bosch-3500/room-influence-control.yaml"
+    hot_water = "packages/bosch-3500/hot-water-control.yaml"
+    require(hot_water not in standard, "Hot water control (writes pump settings) must remain opt-in")
+    require(influence not in standard, "Room influence control (writes a pump setting) must remain opt-in")
+    require(room not in standard, "Room control must remain opt-in")
     all_paths = standard + [energy]
-    require(set(all_paths) == {str(path.relative_to(ROOT)) for path in (ROOT / "packages/bosch-3500").glob("*.yaml")}, "Package missing from test")
+    require(set(all_paths + [room, influence, hot_water]) == {str(path.relative_to(ROOT)) for path in (ROOT / "packages/bosch-3500").glob("*.yaml")}, "Package missing from test")
+    room_data = yaml.safe_load((ROOT / room).read_text(encoding="utf-8"))
+    require(room_data["substitutions"]["bosch_room_enable_writes"] == "false", "Room writes must default to disabled")
+    require(room_data["climate"][0]["redundant_room_sensor"]["ack_variable"] == "$GT5_KVITTERAD", "Unexpected room acknowledgement register")
+    require(room_data["substitutions"]["bosch_room_fallback"] == "neutral_setpoint", "Room fallback must default to neutral setpoint (no register writes)")
     actual, variables = {}, {}
     polled, ids = set(), set()
     for path in all_paths:
@@ -71,11 +82,14 @@ def main():
     require(("sensor", "Rego uptime") in actual and ("binary_sensor", "Rego CAN data OK") in actual, "Communication diagnostics missing")
     print(f"PASS: {len(contract['entities'])} existing identities protected, {len(actual)} total entities, {len(polled)} unique polled registers")
     if "--generate" in sys.argv:
-        for suffix, paths in (("standard", standard), ("energy", all_paths)):
+        for suffix, paths in (("standard", standard), ("energy", all_paths), ("room", standard + [room, influence, hot_water])):
             local_packages = "packages:\n" + "".join(f"  package_{i}: !include {path}\n" for i, path in enumerate(paths))
             local_external = "external_components:\n  - source:\n      type: local\n      path: components\n    components: [rego1000]\n"
             local = re.sub(r"(?ms)^packages:\n.*?(?=^external_components:)", lambda _: local_packages + "\n", original)
             local = re.sub(r"(?ms)^external_components:\n.*?(?=^api:)", lambda _: local_external + "\n", local)
+            if suffix == "room":
+                # Compile-only sources; no real temperature or CAN writes.
+                local += "\nsensor:\n  - platform: template\n    id: room_sensor_primary\n    update_interval: never\n  - platform: template\n    id: room_sensor_backup\n    update_interval: never\n"
             target = ROOT / f"bosch-ci-{suffix}.yaml"
             target.write_text(local, encoding="utf-8")
             print(f"Generated {target.name}")

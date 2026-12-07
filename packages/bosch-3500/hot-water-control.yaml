@@ -1,0 +1,51 @@
+# Optional: the hot-water settings the Bosch Compress 3500 installation manual
+# lets the CUSTOMER change (menu 2 Varmvatten, access level 0). Separate file
+# so nothing in the pump's settings can be changed unless it is included on
+# purpose. Each value is written once when you change it; nothing writes these
+# automatically.
+#
+# Not included on purpose: the comfort/economy start (T3) and stop (T8)
+# temperatures. The manual has no menu for them (they are only shown), so
+# writing them would be undocumented. Choose Komfort/Ekonomi instead.
+#
+#   2.2   Varmvattendrift            Komfort/Ekonomi (default Ekonomi)
+#   2.3.1 Extra varmvattenperiod     0-48 h (default 0 h)
+#   2.3.2 Extra varmvatten stopptemp 50,0-65,0 °C (default 65,0 °C)
+# Extra hot water uses the compressor first, then the immersion heater.
+switch:
+  # 0 = Komfort, 1 = Ekonomi (verified on Bosch 3500: raw 0 while the display
+  # showed Komfort).
+  - platform: rego1000
+    name: "DHW economy mode"
+    icon: mdi:water-thermometer
+    rego_variable: $DHW_STATE_ECONOMY
+    poll_interval: 60s
+    entity_category: config
+
+number:
+  - platform: rego1000
+    name: "Extra hot water period"
+    icon: mdi:water-plus
+    rego_variable: $XDHW_TIME
+    unit_of_measurement: h
+    min_value: 0
+    max_value: 48
+    step: 1
+    mode: box
+    poll_interval: 60s
+    entity_category: config
+
+  # Scale assumed 0.1 °C like the other temperatures: it should read 65.0
+  # (manual default) or the value on the display before you change it.
+  - platform: rego1000
+    name: "Extra hot water stop temperature"
+    icon: mdi:thermometer-water
+    rego_variable: $XDHW_STOP_TEMP
+    value_factor: 0.1
+    unit_of_measurement: "°C"
+    min_value: 50
+    max_value: 65
+    step: 0.5
+    mode: box
+    poll_interval: 60s
+    entity_category: config
