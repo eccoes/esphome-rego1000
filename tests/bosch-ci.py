@@ -36,6 +36,8 @@ def main():
     standard = remote["files"]
     energy = "packages/bosch-3500/energy.yaml"
     require(energy not in standard, "Experimental energy enabled by default")
+    probe = "packages/bosch-3500/v5-probe.yaml"
+    require(probe not in standard, "V5 probe registers enabled by default")
     require(len(standard) == len(set(standard)), "Duplicate package")
     room = "packages/bosch-3500/room-control.yaml"
     influence = "packages/bosch-3500/room-influence-control.yaml"
@@ -43,7 +45,7 @@ def main():
     require(hot_water not in standard, "Hot water control (writes pump settings) must remain opt-in")
     require(influence not in standard, "Room influence control (writes a pump setting) must remain opt-in")
     require(room not in standard, "Room control must remain opt-in")
-    all_paths = standard + [energy]
+    all_paths = standard + [energy, probe]
     require(set(all_paths + [room, influence, hot_water]) == {str(path.relative_to(ROOT)) for path in (ROOT / "packages/bosch-3500").glob("*.yaml")}, "Package missing from test")
     room_data = yaml.safe_load((ROOT / room).read_text(encoding="utf-8"))
     require(room_data["substitutions"]["bosch_room_enable_writes"] == "false", "Room writes must default to disabled")

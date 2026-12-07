@@ -1,0 +1,153 @@
+# VALFRITT läspaket för att förbättra V5 (värmepumpens elförbrukning).
+# Läser register för elpatronens begränsningar, kompressorström och
+# pumphastigheter. Skriver ingenting. Råa värden som inte är verifierade på
+# Bosch 3500: jämför med displayen och mot elmätaren innan de används.
+# Kombinera gärna med energy.yaml (pumpens egna energiräknare).
+#
+# Elpatronens STEG går inte att läsa: enligt originalprojektets mätning
+# (IVT, Rego 1000 v3.6) är TILLSKOTT_UTSIGNAL_UT och HW_ADDITIONAL_RELAY_x /
+# TRIAC_x alltid 0. På/av kommer från broadcast-signalen ("Additional heat"),
+# effekten från elmätarens steg (3 kW per steg, ~1 kW per fas).
+#
+#   Additional heat limit with compressor: tak för elpatronen när kompressorn
+#     går (0,1 kW). 3,0 kW ger högst första steget.
+#   Additional heat max outdoor temperature / delay / user blocked: varför
+#     elpatronen är spärrad eller fördröjd.
+#   Compressor current:               kompressorström (skalning okänd)
+#   Compressor frequency:             0 väntas på en on/off-kompressor
+#   Pump G1/G2/G3 digital/analog:     pumpar på/av och hastighet (%?)
+#     G1 = värmebärare, G3 = köldbärare (brine) enligt Rego-namngivning;
+#     G2 = cirkulationspump/krets, bekräftas mot "Kör"-sensorerna.
+sensor:
+  - platform: rego1000
+    name: "Additional heat limit with compressor"
+    rego_variable: $ADDITIONAL_EFFECT_LIMITATION_COMPRESSOR
+    value_factor: 0.1
+    unit_of_measurement: kW
+    accuracy_decimals: 1
+    poll_interval: 60min
+    entity_category: diagnostic
+    filters:
+      - timeout: 10800s
+
+  - platform: rego1000
+    name: "Additional heat max outdoor temperature"
+    rego_variable: $ADDITIONAL_BLOCK_HIGH_T2_TEMP
+    value_factor: 0.1
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    poll_interval: 60min
+    entity_category: diagnostic
+    filters:
+      - timeout: 10800s
+
+  - platform: rego1000
+    name: "Additional heat delay"
+    rego_variable: $ADDITIONAL_DELAY_TIME
+    value_factor: 1
+    unit_of_measurement: min
+    accuracy_decimals: 0
+    poll_interval: 60min
+    entity_category: diagnostic
+    filters:
+      - timeout: 10800s
+
+  - platform: rego1000
+    name: "Additional heat user blocked raw"
+    rego_variable: $ADDITIONAL_USER_BLOCKED
+    value_factor: 1
+    accuracy_decimals: 0
+    poll_interval: 60min
+    entity_category: diagnostic
+    filters:
+      - timeout: 10800s
+
+  - platform: rego1000
+    name: "Compressor current raw"
+    rego_variable: $HW_COMPRESSOR_CURRENT
+    value_factor: 1
+    accuracy_decimals: 0
+    poll_interval: 30s
+    entity_category: diagnostic
+    filters:
+      - timeout: 90s
+
+  - platform: rego1000
+    name: "Compressor frequency raw"
+    rego_variable: $COMPRESSOR_REAL_FREQUENCY
+    value_factor: 1
+    accuracy_decimals: 0
+    poll_interval: 30s
+    entity_category: diagnostic
+    filters:
+      - timeout: 90s
+
+  - platform: rego1000
+    name: "Pump G1 digital raw"
+    rego_variable: $HW_PUMP_G1_DIGITAL
+    value_factor: 1
+    accuracy_decimals: 0
+    poll_interval: 1min
+    entity_category: diagnostic
+    filters:
+      - timeout: 180s
+
+  - platform: rego1000
+    name: "Pump G2 analog raw"
+    rego_variable: $HW_PUMP_G2_ANALOG
+    value_factor: 1
+    accuracy_decimals: 0
+    poll_interval: 1min
+    entity_category: diagnostic
+    filters:
+      - timeout: 180s
+
+  - platform: rego1000
+    name: "Pump G2 digital raw"
+    rego_variable: $HW_PUMP_G2_DIGITAL
+    value_factor: 1
+    accuracy_decimals: 0
+    poll_interval: 1min
+    entity_category: diagnostic
+    filters:
+      - timeout: 180s
+
+  - platform: rego1000
+    name: "Pump G3 analog raw"
+    rego_variable: $HW_PUMP_G3_ANALOG
+    value_factor: 1
+    accuracy_decimals: 0
+    poll_interval: 1min
+    entity_category: diagnostic
+    filters:
+      - timeout: 180s
+
+  - platform: rego1000
+    name: "Pump G3 digital raw"
+    rego_variable: $HW_PUMP_G3_DIGITAL
+    value_factor: 1
+    accuracy_decimals: 0
+    poll_interval: 1min
+    entity_category: diagnostic
+    filters:
+      - timeout: 180s
+
+  - platform: rego1000
+    name: "Pump G3 min speed raw"
+    rego_variable: $PUMP_G3_MIN_HASTIGHET
+    value_factor: 1
+    accuracy_decimals: 0
+    poll_interval: 60min
+    entity_category: diagnostic
+    filters:
+      - timeout: 10800s
+
+  - platform: rego1000
+    name: "Pump G3 max speed raw"
+    rego_variable: $PUMP_G3_MAX_HASTIGHET
+    value_factor: 1
+    accuracy_decimals: 0
+    poll_interval: 60min
+    entity_category: diagnostic
+    filters:
+      - timeout: 10800s
