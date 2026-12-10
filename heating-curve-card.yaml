@@ -33,7 +33,9 @@ entities:
           const k = Object.keys(hass.states).find(e => (e.startsWith('number.') || e.startsWith('sensor.')) && e.endsWith(s));
           return k ? Number(hass.states[k].state) : NaN;
         };
-        const L = n('curve_left_20_c'), R = n('curve_right_dut');
+        // Home Assistant slugs °C as 'degc' (older versions as 'c').
+        const L0 = n('curve_left_20_degc');
+        const L = isNaN(L0) ? n('curve_left_20_c') : L0, R = n('curve_right_dut');
         vars.cx = []; vars.cy = [];
         for (let i = 0; i < 11; i++) {
           const x = D + i * (20 - D) / 10;
