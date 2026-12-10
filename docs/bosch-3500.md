@@ -71,7 +71,7 @@ Kortet `heating-curve-card.yaml` (plotly-graph-card via HACS) ritar kurvan, aktu
 type: entities
 title: Värmekurva
 entities:
-  - number.bergvarmepump_heating_curve_point_01_20_c
+  - number.bergvarmepump_heating_curve_point_01_20_degc
   - number.bergvarmepump_heating_curve_point_02
   - number.bergvarmepump_heating_curve_point_03
   - number.bergvarmepump_heating_curve_point_04
@@ -83,7 +83,7 @@ entities:
   - number.bergvarmepump_heating_curve_point_10
   - number.bergvarmepump_heating_curve_point_11_dut
   - number.bergvarmepump_curve_parallel_offset_set
-  - number.bergvarmepump_curve_left_20_c_set
+  - number.bergvarmepump_curve_left_20_degc_set
   - number.bergvarmepump_curve_right_dut_set
 ```
 
