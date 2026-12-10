@@ -1,0 +1,550 @@
+# Optional: change the heat pump's own heating curve from Home Assistant.
+# Separate from heating-curve.yaml (read-only, standard) so that nothing in the
+# pump's settings can be changed unless this file is included on purpose.
+# Requires heating-curve.yaml (uses its id curve_dut). Ported from the root
+# heating-curve.yaml, which was verified against the display and
+# HEATING_CURVE_VALUE on Rego 1000 v3.6.
+#
+# Model:
+#   * 11 points every 1/10 of the span from DUT (HEATING_CURVE_RIGHT_X_LOCAL,
+#     e.g. -30 °C) to +20 °C. Y1 = DUT ... Y11 = +20 °C.
+#   * Base line from (+20 °C, LEFT_Y) to (DUT, RIGHT_Y). Each point = base line
+#     + its local offset Yn. The pump interpolates between points on the
+#     attenuated outdoor temperature (GT2); Heating setpoint = curve value +
+#     room sensor influence. Only *_LOCAL registers: *_GLOBAL belong to extra
+#     mixing circuits and do not change the pump's own curve.
+#   * Changing an end point moves the whole base line and therefore every
+#     point; the offsets stay. To change one outdoor temperature only, use
+#     "Heating curve point NN".
+#
+# Each value is written once when you change it; nothing writes automatically.
+# Write down the display values first so you can restore them.
+number:
+  - platform: rego1000
+    name: "Curve left (+20 °C) (set)"
+    id: curve_set_left
+    icon: mdi:chart-line
+    rego_variable: $HEATING_CURVE_LEFT_Y_LOCAL
+    value_factor: 0.1
+    unit_of_measurement: "°C"
+    min_value: 10
+    max_value: 50
+    step: 0.5
+    mode: box
+    poll_interval: 5min
+    entity_category: config
+
+  - platform: rego1000
+    name: "Curve right (DUT) (set)"
+    id: curve_set_right
+    icon: mdi:chart-line
+    rego_variable: $HEATING_CURVE_RIGHT_Y_LOCAL
+    value_factor: 0.1
+    unit_of_measurement: "°C"
+    min_value: 20
+    max_value: 80
+    step: 0.5
+    mode: box
+    poll_interval: 5min
+    entity_category: config
+
+  - platform: rego1000
+    name: "Curve parallel offset (set)"
+    icon: mdi:arrow-up-down
+    rego_variable: $HEATING_CURVE_PARALLEL_OFFSET
+    value_factor: 0.1
+    unit_of_measurement: "K"
+    min_value: -10
+    max_value: 10
+    step: 0.5
+    mode: box
+    poll_interval: 5min
+    entity_category: config
+
+  - platform: rego1000
+    id: curve_set_off_1
+    internal: true
+    rego_variable: $HEATING_CURVE_Y1_LOCAL
+    value_factor: 0.1
+    min_value: -20
+    max_value: 40
+    step: 0.1
+    poll_interval: 5min
+
+  - platform: rego1000
+    id: curve_set_off_2
+    internal: true
+    rego_variable: $HEATING_CURVE_Y2_LOCAL
+    value_factor: 0.1
+    min_value: -20
+    max_value: 40
+    step: 0.1
+    poll_interval: 5min
+
+  - platform: rego1000
+    id: curve_set_off_3
+    internal: true
+    rego_variable: $HEATING_CURVE_Y3_LOCAL
+    value_factor: 0.1
+    min_value: -20
+    max_value: 40
+    step: 0.1
+    poll_interval: 5min
+
+  - platform: rego1000
+    id: curve_set_off_4
+    internal: true
+    rego_variable: $HEATING_CURVE_Y4_LOCAL
+    value_factor: 0.1
+    min_value: -20
+    max_value: 40
+    step: 0.1
+    poll_interval: 5min
+
+  - platform: rego1000
+    id: curve_set_off_5
+    internal: true
+    rego_variable: $HEATING_CURVE_Y5_LOCAL
+    value_factor: 0.1
+    min_value: -20
+    max_value: 40
+    step: 0.1
+    poll_interval: 5min
+
+  - platform: rego1000
+    id: curve_set_off_6
+    internal: true
+    rego_variable: $HEATING_CURVE_Y6_LOCAL
+    value_factor: 0.1
+    min_value: -20
+    max_value: 40
+    step: 0.1
+    poll_interval: 5min
+
+  - platform: rego1000
+    id: curve_set_off_7
+    internal: true
+    rego_variable: $HEATING_CURVE_Y7_LOCAL
+    value_factor: 0.1
+    min_value: -20
+    max_value: 40
+    step: 0.1
+    poll_interval: 5min
+
+  - platform: rego1000
+    id: curve_set_off_8
+    internal: true
+    rego_variable: $HEATING_CURVE_Y8_LOCAL
+    value_factor: 0.1
+    min_value: -20
+    max_value: 40
+    step: 0.1
+    poll_interval: 5min
+
+  - platform: rego1000
+    id: curve_set_off_9
+    internal: true
+    rego_variable: $HEATING_CURVE_Y9_LOCAL
+    value_factor: 0.1
+    min_value: -20
+    max_value: 40
+    step: 0.1
+    poll_interval: 5min
+
+  - platform: rego1000
+    id: curve_set_off_10
+    internal: true
+    rego_variable: $HEATING_CURVE_Y10_LOCAL
+    value_factor: 0.1
+    min_value: -20
+    max_value: 40
+    step: 0.1
+    poll_interval: 5min
+
+  - platform: rego1000
+    id: curve_set_off_11
+    internal: true
+    rego_variable: $HEATING_CURVE_Y11_LOCAL
+    value_factor: 0.1
+    min_value: -20
+    max_value: 40
+    step: 0.1
+    poll_interval: 5min
+
+  # Supply temperature per curve point, numbered warm to cold so they sort
+  # +20 °C first. The outdoor temperature of point NN is
+  # DUT + (11 - NN) x (20 - DUT) / 10, e.g. with DUT -30: 01 = +20, 06 = -5, 11 = -30.
+
+  - platform: template
+    name: "Heating curve point 01 (+20 °C)"
+    icon: mdi:chart-bell-curve-cumulative
+    unit_of_measurement: "°C"
+    min_value: 10
+    max_value: 70
+    step: 0.1
+    mode: box
+    update_interval: 30s
+    entity_category: config
+    lambda: |-
+      const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+      const float o = id(curve_set_off_11).state;
+      if (std::isnan(D) || std::isnan(L) || std::isnan(R) || std::isnan(o) || D >= 20.0f) return {};
+      const float t = D + 10.0f * (20.0f - D) / 10.0f;
+      return roundf((L + (20.0f - t) * (R - L) / (20.0f - D) + o) * 10.0f) / 10.0f;
+    set_action:
+      - if:
+          condition:
+            lambda: |-
+              const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+              return !std::isnan(D) && !std::isnan(L) && !std::isnan(R) && D < 20.0f;
+          then:
+            - number.set:
+                id: curve_set_off_11
+                value: !lambda |-
+                  const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+                  const float t = D + 10.0f * (20.0f - D) / 10.0f;
+                  return roundf((x - (L + (20.0f - t) * (R - L) / (20.0f - D))) * 10.0f) / 10.0f;
+          else:
+            - logger.log:
+                level: WARN
+                format: "Heating curve point 01 not written: DUT or end points unknown"
+
+  - platform: template
+    name: "Heating curve point 02"
+    icon: mdi:chart-bell-curve-cumulative
+    unit_of_measurement: "°C"
+    min_value: 10
+    max_value: 70
+    step: 0.1
+    mode: box
+    update_interval: 30s
+    entity_category: config
+    lambda: |-
+      const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+      const float o = id(curve_set_off_10).state;
+      if (std::isnan(D) || std::isnan(L) || std::isnan(R) || std::isnan(o) || D >= 20.0f) return {};
+      const float t = D + 9.0f * (20.0f - D) / 10.0f;
+      return roundf((L + (20.0f - t) * (R - L) / (20.0f - D) + o) * 10.0f) / 10.0f;
+    set_action:
+      - if:
+          condition:
+            lambda: |-
+              const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+              return !std::isnan(D) && !std::isnan(L) && !std::isnan(R) && D < 20.0f;
+          then:
+            - number.set:
+                id: curve_set_off_10
+                value: !lambda |-
+                  const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+                  const float t = D + 9.0f * (20.0f - D) / 10.0f;
+                  return roundf((x - (L + (20.0f - t) * (R - L) / (20.0f - D))) * 10.0f) / 10.0f;
+          else:
+            - logger.log:
+                level: WARN
+                format: "Heating curve point 02 not written: DUT or end points unknown"
+
+  - platform: template
+    name: "Heating curve point 03"
+    icon: mdi:chart-bell-curve-cumulative
+    unit_of_measurement: "°C"
+    min_value: 10
+    max_value: 70
+    step: 0.1
+    mode: box
+    update_interval: 30s
+    entity_category: config
+    lambda: |-
+      const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+      const float o = id(curve_set_off_9).state;
+      if (std::isnan(D) || std::isnan(L) || std::isnan(R) || std::isnan(o) || D >= 20.0f) return {};
+      const float t = D + 8.0f * (20.0f - D) / 10.0f;
+      return roundf((L + (20.0f - t) * (R - L) / (20.0f - D) + o) * 10.0f) / 10.0f;
+    set_action:
+      - if:
+          condition:
+            lambda: |-
+              const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+              return !std::isnan(D) && !std::isnan(L) && !std::isnan(R) && D < 20.0f;
+          then:
+            - number.set:
+                id: curve_set_off_9
+                value: !lambda |-
+                  const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+                  const float t = D + 8.0f * (20.0f - D) / 10.0f;
+                  return roundf((x - (L + (20.0f - t) * (R - L) / (20.0f - D))) * 10.0f) / 10.0f;
+          else:
+            - logger.log:
+                level: WARN
+                format: "Heating curve point 03 not written: DUT or end points unknown"
+
+  - platform: template
+    name: "Heating curve point 04"
+    icon: mdi:chart-bell-curve-cumulative
+    unit_of_measurement: "°C"
+    min_value: 10
+    max_value: 70
+    step: 0.1
+    mode: box
+    update_interval: 30s
+    entity_category: config
+    lambda: |-
+      const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+      const float o = id(curve_set_off_8).state;
+      if (std::isnan(D) || std::isnan(L) || std::isnan(R) || std::isnan(o) || D >= 20.0f) return {};
+      const float t = D + 7.0f * (20.0f - D) / 10.0f;
+      return roundf((L + (20.0f - t) * (R - L) / (20.0f - D) + o) * 10.0f) / 10.0f;
+    set_action:
+      - if:
+          condition:
+            lambda: |-
+              const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+              return !std::isnan(D) && !std::isnan(L) && !std::isnan(R) && D < 20.0f;
+          then:
+            - number.set:
+                id: curve_set_off_8
+                value: !lambda |-
+                  const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+                  const float t = D + 7.0f * (20.0f - D) / 10.0f;
+                  return roundf((x - (L + (20.0f - t) * (R - L) / (20.0f - D))) * 10.0f) / 10.0f;
+          else:
+            - logger.log:
+                level: WARN
+                format: "Heating curve point 04 not written: DUT or end points unknown"
+
+  - platform: template
+    name: "Heating curve point 05"
+    icon: mdi:chart-bell-curve-cumulative
+    unit_of_measurement: "°C"
+    min_value: 10
+    max_value: 70
+    step: 0.1
+    mode: box
+    update_interval: 30s
+    entity_category: config
+    lambda: |-
+      const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+      const float o = id(curve_set_off_7).state;
+      if (std::isnan(D) || std::isnan(L) || std::isnan(R) || std::isnan(o) || D >= 20.0f) return {};
+      const float t = D + 6.0f * (20.0f - D) / 10.0f;
+      return roundf((L + (20.0f - t) * (R - L) / (20.0f - D) + o) * 10.0f) / 10.0f;
+    set_action:
+      - if:
+          condition:
+            lambda: |-
+              const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+              return !std::isnan(D) && !std::isnan(L) && !std::isnan(R) && D < 20.0f;
+          then:
+            - number.set:
+                id: curve_set_off_7
+                value: !lambda |-
+                  const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+                  const float t = D + 6.0f * (20.0f - D) / 10.0f;
+                  return roundf((x - (L + (20.0f - t) * (R - L) / (20.0f - D))) * 10.0f) / 10.0f;
+          else:
+            - logger.log:
+                level: WARN
+                format: "Heating curve point 05 not written: DUT or end points unknown"
+
+  - platform: template
+    name: "Heating curve point 06"
+    icon: mdi:chart-bell-curve-cumulative
+    unit_of_measurement: "°C"
+    min_value: 10
+    max_value: 70
+    step: 0.1
+    mode: box
+    update_interval: 30s
+    entity_category: config
+    lambda: |-
+      const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+      const float o = id(curve_set_off_6).state;
+      if (std::isnan(D) || std::isnan(L) || std::isnan(R) || std::isnan(o) || D >= 20.0f) return {};
+      const float t = D + 5.0f * (20.0f - D) / 10.0f;
+      return roundf((L + (20.0f - t) * (R - L) / (20.0f - D) + o) * 10.0f) / 10.0f;
+    set_action:
+      - if:
+          condition:
+            lambda: |-
+              const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+              return !std::isnan(D) && !std::isnan(L) && !std::isnan(R) && D < 20.0f;
+          then:
+            - number.set:
+                id: curve_set_off_6
+                value: !lambda |-
+                  const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+                  const float t = D + 5.0f * (20.0f - D) / 10.0f;
+                  return roundf((x - (L + (20.0f - t) * (R - L) / (20.0f - D))) * 10.0f) / 10.0f;
+          else:
+            - logger.log:
+                level: WARN
+                format: "Heating curve point 06 not written: DUT or end points unknown"
+
+  - platform: template
+    name: "Heating curve point 07"
+    icon: mdi:chart-bell-curve-cumulative
+    unit_of_measurement: "°C"
+    min_value: 10
+    max_value: 70
+    step: 0.1
+    mode: box
+    update_interval: 30s
+    entity_category: config
+    lambda: |-
+      const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+      const float o = id(curve_set_off_5).state;
+      if (std::isnan(D) || std::isnan(L) || std::isnan(R) || std::isnan(o) || D >= 20.0f) return {};
+      const float t = D + 4.0f * (20.0f - D) / 10.0f;
+      return roundf((L + (20.0f - t) * (R - L) / (20.0f - D) + o) * 10.0f) / 10.0f;
+    set_action:
+      - if:
+          condition:
+            lambda: |-
+              const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+              return !std::isnan(D) && !std::isnan(L) && !std::isnan(R) && D < 20.0f;
+          then:
+            - number.set:
+                id: curve_set_off_5
+                value: !lambda |-
+                  const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+                  const float t = D + 4.0f * (20.0f - D) / 10.0f;
+                  return roundf((x - (L + (20.0f - t) * (R - L) / (20.0f - D))) * 10.0f) / 10.0f;
+          else:
+            - logger.log:
+                level: WARN
+                format: "Heating curve point 07 not written: DUT or end points unknown"
+
+  - platform: template
+    name: "Heating curve point 08"
+    icon: mdi:chart-bell-curve-cumulative
+    unit_of_measurement: "°C"
+    min_value: 10
+    max_value: 70
+    step: 0.1
+    mode: box
+    update_interval: 30s
+    entity_category: config
+    lambda: |-
+      const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+      const float o = id(curve_set_off_4).state;
+      if (std::isnan(D) || std::isnan(L) || std::isnan(R) || std::isnan(o) || D >= 20.0f) return {};
+      const float t = D + 3.0f * (20.0f - D) / 10.0f;
+      return roundf((L + (20.0f - t) * (R - L) / (20.0f - D) + o) * 10.0f) / 10.0f;
+    set_action:
+      - if:
+          condition:
+            lambda: |-
+              const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+              return !std::isnan(D) && !std::isnan(L) && !std::isnan(R) && D < 20.0f;
+          then:
+            - number.set:
+                id: curve_set_off_4
+                value: !lambda |-
+                  const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+                  const float t = D + 3.0f * (20.0f - D) / 10.0f;
+                  return roundf((x - (L + (20.0f - t) * (R - L) / (20.0f - D))) * 10.0f) / 10.0f;
+          else:
+            - logger.log:
+                level: WARN
+                format: "Heating curve point 08 not written: DUT or end points unknown"
+
+  - platform: template
+    name: "Heating curve point 09"
+    icon: mdi:chart-bell-curve-cumulative
+    unit_of_measurement: "°C"
+    min_value: 10
+    max_value: 70
+    step: 0.1
+    mode: box
+    update_interval: 30s
+    entity_category: config
+    lambda: |-
+      const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+      const float o = id(curve_set_off_3).state;
+      if (std::isnan(D) || std::isnan(L) || std::isnan(R) || std::isnan(o) || D >= 20.0f) return {};
+      const float t = D + 2.0f * (20.0f - D) / 10.0f;
+      return roundf((L + (20.0f - t) * (R - L) / (20.0f - D) + o) * 10.0f) / 10.0f;
+    set_action:
+      - if:
+          condition:
+            lambda: |-
+              const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+              return !std::isnan(D) && !std::isnan(L) && !std::isnan(R) && D < 20.0f;
+          then:
+            - number.set:
+                id: curve_set_off_3
+                value: !lambda |-
+                  const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+                  const float t = D + 2.0f * (20.0f - D) / 10.0f;
+                  return roundf((x - (L + (20.0f - t) * (R - L) / (20.0f - D))) * 10.0f) / 10.0f;
+          else:
+            - logger.log:
+                level: WARN
+                format: "Heating curve point 09 not written: DUT or end points unknown"
+
+  - platform: template
+    name: "Heating curve point 10"
+    icon: mdi:chart-bell-curve-cumulative
+    unit_of_measurement: "°C"
+    min_value: 10
+    max_value: 70
+    step: 0.1
+    mode: box
+    update_interval: 30s
+    entity_category: config
+    lambda: |-
+      const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+      const float o = id(curve_set_off_2).state;
+      if (std::isnan(D) || std::isnan(L) || std::isnan(R) || std::isnan(o) || D >= 20.0f) return {};
+      const float t = D + 1.0f * (20.0f - D) / 10.0f;
+      return roundf((L + (20.0f - t) * (R - L) / (20.0f - D) + o) * 10.0f) / 10.0f;
+    set_action:
+      - if:
+          condition:
+            lambda: |-
+              const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+              return !std::isnan(D) && !std::isnan(L) && !std::isnan(R) && D < 20.0f;
+          then:
+            - number.set:
+                id: curve_set_off_2
+                value: !lambda |-
+                  const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+                  const float t = D + 1.0f * (20.0f - D) / 10.0f;
+                  return roundf((x - (L + (20.0f - t) * (R - L) / (20.0f - D))) * 10.0f) / 10.0f;
+          else:
+            - logger.log:
+                level: WARN
+                format: "Heating curve point 10 not written: DUT or end points unknown"
+
+  - platform: template
+    name: "Heating curve point 11 (DUT)"
+    icon: mdi:chart-bell-curve-cumulative
+    unit_of_measurement: "°C"
+    min_value: 10
+    max_value: 70
+    step: 0.1
+    mode: box
+    update_interval: 30s
+    entity_category: config
+    lambda: |-
+      const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+      const float o = id(curve_set_off_1).state;
+      if (std::isnan(D) || std::isnan(L) || std::isnan(R) || std::isnan(o) || D >= 20.0f) return {};
+      const float t = D + 0.0f * (20.0f - D) / 10.0f;
+      return roundf((L + (20.0f - t) * (R - L) / (20.0f - D) + o) * 10.0f) / 10.0f;
+    set_action:
+      - if:
+          condition:
+            lambda: |-
+              const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+              return !std::isnan(D) && !std::isnan(L) && !std::isnan(R) && D < 20.0f;
+          then:
+            - number.set:
+                id: curve_set_off_1
+                value: !lambda |-
+                  const float D = id(curve_dut).state, L = id(curve_set_left).state, R = id(curve_set_right).state;
+                  const float t = D + 0.0f * (20.0f - D) / 10.0f;
+                  return roundf((x - (L + (20.0f - t) * (R - L) / (20.0f - D))) * 10.0f) / 10.0f;
+          else:
+            - logger.log:
+                level: WARN
+                format: "Heating curve point 11 not written: DUT or end points unknown"

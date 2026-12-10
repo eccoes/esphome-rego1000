@@ -26,6 +26,7 @@ sensor:
 
   - platform: rego1000
     name: "Curve right X (DUT)"
+    id: curve_dut
     rego_variable: $HEATING_CURVE_RIGHT_X_LOCAL
     value_factor: 0.1
     accuracy_decimals: 1
