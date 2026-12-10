@@ -55,6 +55,40 @@ Läser elpatronens tak när kompressorn går (`ADDITIONAL_EFFECT_LIMITATION_COMP
 
 Provat på Bosch 3500 och borttaget: kompressorström (`HW_COMPRESSOR_CURRENT`) och frekvens gav 0 under kompressordrift, pumphastigheterna (`HW_PUMP_G2/G3_ANALOG`) gav 0 trots att pumparna gick.
 
+## Tillval: ändra värmekurvan (heating-curve-control.yaml)
+
+`packages/bosch-3500/heating-curve-control.yaml` skriver pumpens egen värmekurva och ingår inte i standardkonfigurationen. Det kräver `heating-curve.yaml` (läspaketet, som är oförändrat utöver det interna id:t `curve_dut`). Modellen och registren är desamma som i rotfilen `heating-curve.yaml`, verifierad mot display och `HEATING_CURVE_VALUE` på v3.6: 11 punkter jämnt fördelade från DUT till +20 °C, en baslinje mellan ändpunkterna och en lokal offset Y1–Y11 per punkt. Endast `*_LOCAL`; `*_GLOBAL` hör till extra shuntkretsar.
+
+- `Curve left (+20 °C) (set)`, `Curve right (DUT) (set)`: ändpunkterna (10–50 °C resp. 20–80 °C). Flyttar hela baslinjen och därmed alla punkter.
+- `Curve parallel offset (set)`: parallellförskjutning ±10 K.
+- `Heating curve point 01 (+20 °C)` … `Heating curve point 11 (DUT)`: framledningstemperatur per punkt, 10–70 °C. Skriver punktens offset så att punkten hamnar på värdet; övriga punkter påverkas inte. Skrivs inte om DUT eller ändpunkterna är okända.
+- Allt skrivs en gång vid manuell ändring. Läsentiteterna i `heating-curve.yaml` uppdateras vid nästa poll (upp till 5 min); `(set)`-entiteterna läses tillbaka direkt.
+- Anteckna displayens värden innan första ändringen. Pumpens egna gränser (max/min framledning) gäller fortfarande.
+
+Kortet `heating-curve-card.yaml` (plotly-graph-card via HACS) ritar kurvan, aktuellt kurvvärde och börvärde med rumspåverkan. Det fungerar med enbart läspaketet. Redigering, exempel:
+
+```yaml
+type: entities
+title: Värmekurva
+entities:
+  - number.bergvarmepump_heating_curve_point_01_20_c
+  - number.bergvarmepump_heating_curve_point_02
+  - number.bergvarmepump_heating_curve_point_03
+  - number.bergvarmepump_heating_curve_point_04
+  - number.bergvarmepump_heating_curve_point_05
+  - number.bergvarmepump_heating_curve_point_06
+  - number.bergvarmepump_heating_curve_point_07
+  - number.bergvarmepump_heating_curve_point_08
+  - number.bergvarmepump_heating_curve_point_09
+  - number.bergvarmepump_heating_curve_point_10
+  - number.bergvarmepump_heating_curve_point_11_dut
+  - number.bergvarmepump_curve_parallel_offset_set
+  - number.bergvarmepump_curve_left_20_c_set
+  - number.bergvarmepump_curve_right_dut_set
+```
+
+Utetemperaturen för punkt NN är DUT + (11 − NN) × (20 − DUT) / 10; med DUT −30 °C är 01 = +20, 06 = −5 och 11 = −30 °C.
+
 ## Experimentellt tillval: två redundanta rumsgivare
 
 `packages/bosch-3500/room-control.yaml` ingår inte i standardkonfigurationen. Två olika ESPHome-sensor-ID:n behövs, definierade lokalt; paketet väljer inte sensorhårdvara eller anslutningssätt. I den lokala konfigurationen kan substitutionerna `bosch_room_primary_id` och `bosch_room_backup_id` ange befintliga ID:n. `bosch_room_mode` är `primary` (standard i paketet: primär i första hand, reserv annars) eller `average`. Exempel med Home Assistant-sensorer finns överst i paketet. `bosch_room_enable_writes` är **false** som standard: inga emulerade ramar, register- eller börvärdesskrivningar sker i observationsläget. Behåll standardläget tills en fackkunnig har verifierat protokoll, register och reservdrift på den faktiska Bosch-pumpen. Inte en färdig driftsättning.

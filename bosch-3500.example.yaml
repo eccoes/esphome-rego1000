@@ -37,6 +37,9 @@ packages:
       # - packages/bosch-3500/room-influence-control.yaml
       # Optional, writes pump settings: Komfort/Ekonomi and extra hot water.
       # - packages/bosch-3500/hot-water-control.yaml
+      # Optional, writes pump settings: heating curve (end points, parallel
+      # offset and each of the 11 points). Needs heating-curve.yaml above.
+      # - packages/bosch-3500/heating-curve-control.yaml
 
 external_components:
   - source:

@@ -1,5 +1,6 @@
 # Home Assistant dashboard card: heating curve from the heat pump, live.
-# Requires plotly-graph-card (tested with v4.0.1). Use together with heating-curve.yaml.
+# Requires plotly-graph-card (tested with v4.0.1). Works with heating-curve.yaml (root) and
+# with packages/bosch-3500/heating-curve.yaml (read-only; add heating-curve-control.yaml to edit).
 # Entities are found by the end of their entity_id, so the device name prefix does not matter.
 # NOTE: the key 'y' must be quoted - an unquoted y: is parsed as boolean true.
 type: custom:plotly-graph
@@ -26,8 +27,10 @@ entities:
           return k ? Number(hass.states[k].state) : NaN;
         };
         const D = v('curve_right_x_dut');
+        // End points are numbers in heating-curve.yaml (root) and sensors in
+        // packages/bosch-3500/heating-curve.yaml; accept either.
         const n = (s) => {
-          const k = Object.keys(hass.states).find(e => e.startsWith('number.') && e.endsWith(s));
+          const k = Object.keys(hass.states).find(e => (e.startsWith('number.') || e.startsWith('sensor.')) && e.endsWith(s));
           return k ? Number(hass.states[k].state) : NaN;
         };
         const L = n('curve_left_20_c'), R = n('curve_right_dut');
