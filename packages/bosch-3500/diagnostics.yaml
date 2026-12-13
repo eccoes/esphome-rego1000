@@ -2,6 +2,9 @@
 sensor:
   - platform: rego1000
     name: "Summary alarm raw"
+    web_server:
+      sorting_group_id: grp_diag
+      sorting_weight: 10
     rego_variable: $HW_SUMMARY_ALARM
     value_factor: 1
     accuracy_decimals: 0
@@ -12,6 +15,9 @@ sensor:
 
   - platform: rego1000
     name: "Compressor alarm raw"
+    web_server:
+      sorting_group_id: grp_diag
+      sorting_weight: 20
     rego_variable: $COMPRESSOR_ALARM
     value_factor: 1
     accuracy_decimals: 0
@@ -22,6 +28,9 @@ sensor:
 
   - platform: rego1000
     name: "Additional heat alarm raw"
+    web_server:
+      sorting_group_id: grp_diag
+      sorting_weight: 30
     rego_variable: $ADDITIONAL_ALARM
     value_factor: 1
     accuracy_decimals: 0
@@ -32,6 +41,9 @@ sensor:
 
   - platform: rego1000
     name: "CAN communication failed sendings raw"
+    web_server:
+      sorting_group_id: grp_diag
+      sorting_weight: 40
     rego_variable: $COMMUNICATION_FAILED_SENDINGS
     value_factor: 1
     accuracy_decimals: 0
@@ -42,6 +54,9 @@ sensor:
 
   - platform: rego1000
     name: "Operating state raw"
+    web_server:
+      sorting_group_id: grp_diag
+      sorting_weight: 50
     rego_variable: $DRIFTTILLSTAND
     value_factor: 1
     accuracy_decimals: 0

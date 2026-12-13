@@ -12,6 +12,9 @@
 number:
   - platform: rego1000
     name: "Room sensor influence (set)"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 230
     icon: mdi:home-thermometer
     rego_variable: $ROOM_INFLUENCE_CONST
     value_factor: 0.1

@@ -49,6 +49,10 @@ Rego uptime rapporteras var 30 s, Rego CAN data OK är true endast när kompress
 - CI: lokal identitets- och konfigurationskontroll, validering och full kompilering med och utan energipaket. Originalets workflow kvar. CI bevisar kompilering, inte verklig CAN-trafik.
 - Praktiskt test efter teknikerinstallation: kontrollera att status är okänd vid uppstart före första ram, att normal drift och identiska återkommande ramar håller status giltig, att uteblivna ramar ger unknown och CAN OK false efter 90 s, att nya ramar återställer status, samt att utebliven uptime eller omstart blir okänd i analysen. Testa också numerisk timeout, delta T och återhämtning. Verifiera med loggar och InfluxDB; inga praktiska testresultat påstås här.
 
+## Lokal webbsida
+
+`communication.yaml` ställer in ESPHome:s webbsida (http://bergvarmepump.local) på version 3 med `local: true`, så att gränssnittet är inbyggt i firmwaren och fungerar utan internet. Entiteterna är grupperade efter paket: Drift, Temperaturer, Värme, Värmekurva, Varmvatten, Rumsgivare, Tillskott, Kompressor, Energi (experiment) och Diagnostik. Varje entitet har `web_server: sorting_group_id` och `sorting_weight` för ordningen inom gruppen. `web_server` i den lokala `bergvarmepump.yaml` (t.ex. `auth`) slås ihop med paketets inställningar. Grupperna påverkar bara webbsidan, inte entiteternas namn eller Home Assistant.
+
 ## Valfritt läspaket: v5-probe.yaml
 
 Läser elpatronens tak när kompressorn går (`ADDITIONAL_EFFECT_LIMITATION_COMPRESSOR`, 0,1 kW), max utetemperatur (0,1 °C), fördröjning (min) och användarspärr, samt pumparna G1/G2/G3 på/av och elpatronens utsignal i procent (`TILLSKOTT_UTSIGNAL_UT`, råvärde). Skriver ingenting. Utsignalen var 0 % i originalprojektets korta prov på första steget, men Bosch-displayen visar procent för eltillskott vid kyla; den loggas för att prövas mot elmätaren när elpatronen går (bara under +1 °C ute). `ADDITIONAL_SIGNAL raw` i `energy.yaml` jämförs samtidigt. Elpatronens steg läses inte: enligt originalprojektets mätning är stegreläer och utsignal alltid 0, så på/av tas från `Additional heat` och effekten från elmätarens steg (3 kW per steg).

@@ -2,6 +2,9 @@
 sensor:
   - platform: rego1000
     name: "Compressor runtime dhw raw"
+    web_server:
+      sorting_group_id: grp_comp
+      sorting_weight: 10
     rego_variable: $STATS_COMPRESSOR_DHW
     value_factor: 1
     accuracy_decimals: 0
@@ -13,6 +16,9 @@ sensor:
 
   - platform: rego1000
     name: "Compressor starts dhw raw"
+    web_server:
+      sorting_group_id: grp_comp
+      sorting_weight: 20
     rego_variable: $STATS_COMPRESSOR_START_DHW
     value_factor: 1
     accuracy_decimals: 0
@@ -23,6 +29,9 @@ sensor:
 
   - platform: rego1000
     name: "Compressor runtime heating raw"
+    web_server:
+      sorting_group_id: grp_comp
+      sorting_weight: 30
     rego_variable: $STATS_COMPRESSOR_HEATING
     value_factor: 1
     accuracy_decimals: 0
@@ -34,6 +43,9 @@ sensor:
 
   - platform: rego1000
     name: "Compressor starts heating raw"
+    web_server:
+      sorting_group_id: grp_comp
+      sorting_weight: 40
     rego_variable: $STATS_COMPRESSOR_START_HEATING
     value_factor: 1
     accuracy_decimals: 0
@@ -45,6 +57,9 @@ sensor:
   # Preliminärt: antag sekunder, jämför med displayen. Ingen extra CAN-fråga.
   - platform: template
     name: "Compressor runtime dhw hours estimated"
+    web_server:
+      sorting_group_id: grp_comp
+      sorting_weight: 50
     unit_of_measurement: "h"
     device_class: duration
     accuracy_decimals: 2
@@ -58,6 +73,9 @@ sensor:
   # Preliminärt: antag sekunder, jämför med displayen. Ingen extra CAN-fråga.
   - platform: template
     name: "Compressor runtime heating hours estimated"
+    web_server:
+      sorting_group_id: grp_comp
+      sorting_weight: 60
     unit_of_measurement: "h"
     device_class: duration
     accuracy_decimals: 2

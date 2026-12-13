@@ -26,6 +26,9 @@ climate:
   - platform: rego1000
     id: bosch_room_climate
     name: "Indoor room control"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 10
     rego_setpoint_variable: $ROOM_SETPOINT_BASE_TEMP
     sensor_id: ${bosch_room_primary_id}
     redundant_room_sensor:
@@ -48,6 +51,9 @@ climate:
 sensor:
   - platform: template
     name: "Effective indoor temperature"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 20
     unit_of_measurement: "°C"
     device_class: temperature
     state_class: measurement
@@ -56,6 +62,9 @@ sensor:
     lambda: return id(bosch_room_climate).room_temperature();
   - platform: template
     name: "Indoor sensor 1 data age"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 30
     unit_of_measurement: s
     accuracy_decimals: 0
     entity_category: diagnostic
@@ -63,6 +72,9 @@ sensor:
     lambda: return id(bosch_room_climate).room_age(0);
   - platform: template
     name: "Indoor sensor 2 data age"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 40
     unit_of_measurement: s
     accuracy_decimals: 0
     entity_category: diagnostic
@@ -70,18 +82,27 @@ sensor:
     lambda: return id(bosch_room_climate).room_age(1);
   - platform: template
     name: "Indoor sensor difference"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 50
     unit_of_measurement: "K"
     accuracy_decimals: 1
     update_interval: 5s
     lambda: return id(bosch_room_climate).room_difference();
   - platform: template
     name: "Room sensor acknowledgement readback"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 60
     accuracy_decimals: 0
     entity_category: diagnostic
     update_interval: 5s
     lambda: return id(bosch_room_climate).room_ack_state();
   - platform: template
     name: "Room setpoint (active)"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 70
     unit_of_measurement: "°C"
     device_class: temperature
     accuracy_decimals: 1
@@ -90,6 +111,9 @@ sensor:
     lambda: return id(bosch_room_climate).room_neutral_setpoint();
   - platform: rego1000
     name: "Room sensor influence factor"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 80
     rego_variable: $ROOM_INFLUENCE_CONST
     # Tenths: raw 50 = 5.0 on the display (verified on Bosch 3500).
     value_factor: 0.1
@@ -99,6 +123,9 @@ sensor:
       - timeout: 180s
   - platform: rego1000
     name: "Room sensor connected raw"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 90
     rego_variable: $GT5_ANSLUTEN
     accuracy_decimals: 0
     entity_category: diagnostic
@@ -106,6 +133,9 @@ sensor:
       - timeout: 30s
   - platform: rego1000
     name: "Room sensor status raw"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 100
     rego_variable: $GT5_STATUS
     accuracy_decimals: 0
     entity_category: diagnostic
@@ -113,6 +143,9 @@ sensor:
       - timeout: 30s
   - platform: rego1000
     name: "Room sensor temperature (GT5)"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 110
     rego_variable: $GT5_TEMP
     value_factor: 0.1
     unit_of_measurement: "°C"
@@ -130,35 +163,62 @@ sensor:
 binary_sensor:
   - platform: template
     name: "Indoor sensor 1 valid"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 120
     lambda: return (id(bosch_room_climate).room_mask() & 1) != 0;
   - platform: template
     name: "Indoor sensor 2 valid"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 130
     lambda: return (id(bosch_room_climate).room_mask() & 2) != 0;
   - platform: template
     name: "Indoor sensor fallback active"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 140
     lambda: return id(bosch_room_climate).room_mask() == 0;
   - platform: template
     name: "Room sensor neutral fallback sending"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 150
     device_class: problem
     lambda: return id(bosch_room_climate).room_neutral_sending();
   - platform: template
     name: "Room sensor automatically disabled"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 160
     entity_category: diagnostic
     lambda: return id(bosch_room_climate).room_auto_disabled();
   - platform: template
     name: "Room sensor write retry exhausted"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 170
     entity_category: diagnostic
     lambda: return id(bosch_room_climate).room_retry_exhausted();
   - platform: template
     name: "Room sensor CAN transmission recent"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 180
     entity_category: diagnostic
     lambda: return id(bosch_room_climate).room_tx_ok();
   - platform: template
     name: "Room sensor writes enabled"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 190
     entity_category: diagnostic
     lambda: return id(bosch_room_climate).room_writes_enabled();
   - platform: template
     name: "Indoor sensor difference warning"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 200
     device_class: problem
     lambda: return id(bosch_room_climate).room_difference() > 1.5f;
 
@@ -167,6 +227,9 @@ binary_sensor:
 button:
   - platform: template
     name: "Acknowledge room sensor"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 210
     icon: mdi:thermometer-check
     on_press:
       - lambda: id(bosch_room_climate).room_acknowledge();
@@ -174,6 +237,9 @@ button:
 text_sensor:
   - platform: template
     name: "Indoor sensor active source"
+    web_server:
+      sorting_group_id: grp_room
+      sorting_weight: 220
     update_interval: 5s
     lambda: |-
       switch (id(bosch_room_climate).room_mask()) {
