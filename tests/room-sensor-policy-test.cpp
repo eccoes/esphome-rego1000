@@ -85,6 +85,21 @@ int main() {
   }
   assert(!kitchen.usable(6u * 3600000u + 61u * 60000u, ha));
 
+  // Home Assistant restart: the source is "unavailable" (NaN) for a while and
+  // then reports again. The last good value stays valid meanwhile; only the
+  // normal timeout ends it. NaN does not refresh the data age either.
+  RoomSample restart;
+  restart.ingest(21.0f, 0, ha);
+  restart.ingest(room_nan(), 60000, ha);
+  assert(restart.usable(60000, ha) && restart.value() == 21.0f);
+  assert(restart.age_seconds(60000) == 60.0f);
+  restart.ingest(21.2f, 5u * 60000u, ha);
+  assert(restart.usable(5u * 60000u, ha) && restart.value() == 21.2f);
+  restart.ingest(room_nan(), 6u * 60000u, ha);
+  assert(!restart.usable(5u * 60000u + 3600000u, ha));  // still times out
+  restart.ingest(21.3f, 70u * 60000u, ha);
+  assert(restart.usable(70u * 60000u, ha));  // first new value after timeout
+
   // Neutral fallback: room temperature if valid, else active setpoint, else base.
   assert(room_value_to_send(21.4f, true, 20.0f, 19.0f) == 21.4f);
   assert(room_value_to_send(room_nan(), true, 20.0f, 19.0f) == 20.0f);
