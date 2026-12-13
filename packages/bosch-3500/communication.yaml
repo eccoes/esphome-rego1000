@@ -2,6 +2,9 @@
 sensor:
   - platform: uptime
     name: "Rego uptime"
+    web_server:
+      sorting_group_id: grp_diag
+      sorting_weight: 60
     type: seconds
     update_interval: 30s
     entity_category: diagnostic
@@ -9,7 +12,48 @@ sensor:
 binary_sensor:
   - platform: template
     name: "Rego CAN data OK"
+    web_server:
+      sorting_group_id: grp_diag
+      sorting_weight: 70
     device_class: connectivity
     entity_category: diagnostic
     lambda: |-
       return id(bosch_compressor).has_state();
+
+# Lokala webbsidan (http://bergvarmepump.local): ESPHome:s nya gränssnitt, inbyggt i
+# firmwaren så att det fungerar utan internet, med entiteterna i grupper.
+# Lokal web_server (auth m.m.) i bergvarmepump.yaml slås ihop med detta.
+web_server:
+  version: 3
+  local: true
+  sorting_groups:
+    - id: grp_status
+      name: "Drift"
+      sorting_weight: 10
+    - id: grp_temp
+      name: "Temperaturer"
+      sorting_weight: 20
+    - id: grp_heat
+      name: "Värme"
+      sorting_weight: 30
+    - id: grp_curve
+      name: "Värmekurva"
+      sorting_weight: 40
+    - id: grp_dhw
+      name: "Varmvatten"
+      sorting_weight: 50
+    - id: grp_room
+      name: "Rumsgivare"
+      sorting_weight: 60
+    - id: grp_aux
+      name: "Tillskott"
+      sorting_weight: 70
+    - id: grp_comp
+      name: "Kompressor"
+      sorting_weight: 80
+    - id: grp_energy
+      name: "Energi (experiment)"
+      sorting_weight: 90
+    - id: grp_diag
+      name: "Diagnostik"
+      sorting_weight: 100

@@ -17,6 +17,9 @@ switch:
   # showed Komfort).
   - platform: rego1000
     name: "DHW economy mode"
+    web_server:
+      sorting_group_id: grp_dhw
+      sorting_weight: 100
     icon: mdi:water-thermometer
     rego_variable: $DHW_STATE_ECONOMY
     poll_interval: 60s
@@ -25,6 +28,9 @@ switch:
 number:
   - platform: rego1000
     name: "Extra hot water period"
+    web_server:
+      sorting_group_id: grp_dhw
+      sorting_weight: 110
     icon: mdi:water-plus
     rego_variable: $XDHW_TIME
     unit_of_measurement: h
@@ -39,6 +45,9 @@ number:
   # (manual default) or the value on the display before you change it.
   - platform: rego1000
     name: "Extra hot water stop temperature"
+    web_server:
+      sorting_group_id: grp_dhw
+      sorting_weight: 120
     icon: mdi:thermometer-water
     rego_variable: $XDHW_STOP_TEMP
     value_factor: 0.1

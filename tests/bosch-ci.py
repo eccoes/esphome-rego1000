@@ -59,7 +59,7 @@ def main():
     for path in all_paths:
         data = yaml.safe_load((ROOT / path).read_text(encoding="utf-8"))
         variables.update(data.get("substitutions", {}))
-        require(not (set(data) - {"substitutions", "sensor", "binary_sensor", "esp32", "ethernet", "canbus", "logger"}), f"Unexpected root component: {path}")
+        require(not (set(data) - {"substitutions", "sensor", "binary_sensor", "esp32", "ethernet", "canbus", "logger", "web_server"}), f"Unexpected root component: {path}")
         for domain in ("sensor", "binary_sensor"):
             for e in data.get(domain, []):
                 name = e["name"]

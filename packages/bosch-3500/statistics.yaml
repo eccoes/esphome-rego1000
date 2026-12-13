@@ -2,6 +2,9 @@
 sensor:
   - platform: rego1000
     name: "Additional heat hours heating"
+    web_server:
+      sorting_group_id: grp_aux
+      sorting_weight: 50
     rego_variable: $STATS_ELECTR_ADD_HEATING
     value_factor: 0.000277777778
     unit_of_measurement: "h"
@@ -14,6 +17,9 @@ sensor:
 
   - platform: rego1000
     name: "Additional heat hours DHW"
+    web_server:
+      sorting_group_id: grp_aux
+      sorting_weight: 60
     rego_variable: $STATS_ELECTR_ADD_DHW
     value_factor: 0.000277777778
     unit_of_measurement: "h"

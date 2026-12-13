@@ -2,6 +2,9 @@
 sensor:
   - platform: template
     name: "Heat fluid delta T"
+    web_server:
+      sorting_group_id: grp_temp
+      sorting_weight: 90
     unit_of_measurement: "K"
     state_class: measurement
     accuracy_decimals: 1
@@ -12,6 +15,9 @@ sensor:
 
   - platform: template
     name: "Cold fluid delta T"
+    web_server:
+      sorting_group_id: grp_temp
+      sorting_weight: 100
     unit_of_measurement: "K"
     state_class: measurement
     accuracy_decimals: 1

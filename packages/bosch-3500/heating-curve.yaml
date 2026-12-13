@@ -2,6 +2,9 @@
 sensor:
   - platform: rego1000
     name: "Curve value (calculated)"
+    web_server:
+      sorting_group_id: grp_curve
+      sorting_weight: 10
     rego_variable: $HEATING_CURVE_VALUE
     value_factor: 0.1
     accuracy_decimals: 1
@@ -14,6 +17,9 @@ sensor:
 
   - platform: rego1000
     name: "Outdoor attenuated (GT2)"
+    web_server:
+      sorting_group_id: grp_curve
+      sorting_weight: 20
     rego_variable: $GT2_ATTENUATED_TEMP
     value_factor: 0.1
     accuracy_decimals: 1
@@ -26,6 +32,9 @@ sensor:
 
   - platform: rego1000
     name: "Curve right X (DUT)"
+    web_server:
+      sorting_group_id: grp_curve
+      sorting_weight: 30
     id: curve_dut
     rego_variable: $HEATING_CURVE_RIGHT_X_LOCAL
     value_factor: 0.1
@@ -39,6 +48,9 @@ sensor:
 
   - platform: rego1000
     name: "Curve left (+20 °C)"
+    web_server:
+      sorting_group_id: grp_curve
+      sorting_weight: 40
     rego_variable: $HEATING_CURVE_LEFT_Y_LOCAL
     value_factor: 0.1
     accuracy_decimals: 1
@@ -51,6 +63,9 @@ sensor:
 
   - platform: rego1000
     name: "Curve right (DUT)"
+    web_server:
+      sorting_group_id: grp_curve
+      sorting_weight: 50
     rego_variable: $HEATING_CURVE_RIGHT_Y_LOCAL
     value_factor: 0.1
     accuracy_decimals: 1
@@ -63,6 +78,9 @@ sensor:
 
   - platform: rego1000
     name: "Curve parallel offset"
+    web_server:
+      sorting_group_id: grp_curve
+      sorting_weight: 60
     rego_variable: $HEATING_CURVE_PARALLEL_OFFSET
     value_factor: 0.1
     accuracy_decimals: 1
@@ -73,6 +91,9 @@ sensor:
 
   - platform: rego1000
     name: "Curve point Y1 local"
+    web_server:
+      sorting_group_id: grp_curve
+      sorting_weight: 70
     rego_variable: $HEATING_CURVE_Y1_LOCAL
     value_factor: 0.1
     accuracy_decimals: 1
@@ -83,6 +104,9 @@ sensor:
 
   - platform: rego1000
     name: "Curve point Y2 local"
+    web_server:
+      sorting_group_id: grp_curve
+      sorting_weight: 80
     rego_variable: $HEATING_CURVE_Y2_LOCAL
     value_factor: 0.1
     accuracy_decimals: 1
@@ -93,6 +117,9 @@ sensor:
 
   - platform: rego1000
     name: "Curve point Y3 local"
+    web_server:
+      sorting_group_id: grp_curve
+      sorting_weight: 90
     rego_variable: $HEATING_CURVE_Y3_LOCAL
     value_factor: 0.1
     accuracy_decimals: 1
@@ -103,6 +130,9 @@ sensor:
 
   - platform: rego1000
     name: "Curve point Y4 local"
+    web_server:
+      sorting_group_id: grp_curve
+      sorting_weight: 100
     rego_variable: $HEATING_CURVE_Y4_LOCAL
     value_factor: 0.1
     accuracy_decimals: 1
@@ -113,6 +143,9 @@ sensor:
 
   - platform: rego1000
     name: "Curve point Y5 local"
+    web_server:
+      sorting_group_id: grp_curve
+      sorting_weight: 110
     rego_variable: $HEATING_CURVE_Y5_LOCAL
     value_factor: 0.1
     accuracy_decimals: 1
@@ -123,6 +156,9 @@ sensor:
 
   - platform: rego1000
     name: "Curve point Y6 local"
+    web_server:
+      sorting_group_id: grp_curve
+      sorting_weight: 120
     rego_variable: $HEATING_CURVE_Y6_LOCAL
     value_factor: 0.1
     accuracy_decimals: 1
@@ -133,6 +169,9 @@ sensor:
 
   - platform: rego1000
     name: "Curve point Y7 local"
+    web_server:
+      sorting_group_id: grp_curve
+      sorting_weight: 130
     rego_variable: $HEATING_CURVE_Y7_LOCAL
     value_factor: 0.1
     accuracy_decimals: 1
@@ -143,6 +182,9 @@ sensor:
 
   - platform: rego1000
     name: "Curve point Y8 local"
+    web_server:
+      sorting_group_id: grp_curve
+      sorting_weight: 140
     rego_variable: $HEATING_CURVE_Y8_LOCAL
     value_factor: 0.1
     accuracy_decimals: 1
@@ -153,6 +195,9 @@ sensor:
 
   - platform: rego1000
     name: "Curve point Y9 local"
+    web_server:
+      sorting_group_id: grp_curve
+      sorting_weight: 150
     rego_variable: $HEATING_CURVE_Y9_LOCAL
     value_factor: 0.1
     accuracy_decimals: 1
@@ -163,6 +208,9 @@ sensor:
 
   - platform: rego1000
     name: "Curve point Y10 local"
+    web_server:
+      sorting_group_id: grp_curve
+      sorting_weight: 160
     rego_variable: $HEATING_CURVE_Y10_LOCAL
     value_factor: 0.1
     accuracy_decimals: 1
@@ -173,6 +221,9 @@ sensor:
 
   - platform: rego1000
     name: "Curve point Y11 local"
+    web_server:
+      sorting_group_id: grp_curve
+      sorting_weight: 170
     rego_variable: $HEATING_CURVE_Y11_LOCAL
     value_factor: 0.1
     accuracy_decimals: 1
