@@ -26,9 +26,14 @@ class RoomSample {
   void ingest(float value, uint32_t now, const RoomSampleConfig &cfg) {
     if (count_ && uint32_t(now - last_good_) >= cfg.timeout_ms)
       count_ = 0;
+    // NaN = Home Assistant reports the source as "unavailable"/"unknown", which
+    // it does for a while on every Home Assistant restart. That is missing data,
+    // not a bad measurement: keep the last good value until timeout_ms, exactly
+    // as when the API connection to Home Assistant is down.
+    if (!std::isfinite(value)) return;
     seen_ = true;
     last_seen_ = now;
-    if (!std::isfinite(value) || value < cfg.min_temp || value > cfg.max_temp) {
+    if (value < cfg.min_temp || value > cfg.max_temp) {
       count_ = 0;
       return;
     }
